@@ -1,0 +1,11 @@
+[deps]
+AssistedAdaptationDesign = "ffe90467-5e17-4cad-bab1-5162ace95cf8"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+
+[sources]
+AssistedAdaptationDesign = {path = ".."}
+
+[compat]
+AssistedAdaptationDesign = "0.1"
+Documenter = "1"
+julia = "1.13"

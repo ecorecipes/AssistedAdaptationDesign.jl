@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: >-
+  If you use AssistedAdaptationDesign.jl in research or software, please cite it
+  using the metadata below.
+title: "AssistedAdaptationDesign.jl: quantitative-genetic breeding, outbreeding depression, assisted gene flow, and phenotyping value-of-information design"
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/ecorecipes/AssistedAdaptationDesign.jl"
+url: "https://ecorecipes.github.io/AssistedAdaptationDesign.jl/"
+authors:
+  - family-names: Frost
+    given-names: Simon
+    email: sdwfrost@gmail.com
+abstract: >-
+  A lightweight, MIT-licensed, Catlab-free Julia 1.13 package for designing and
+  evaluating assisted-adaptation, selective-breeding, and assisted-gene-flow
+  programmes in conservation and climate-adaptation ecology. Provides
+  multivariate selection with Bulmer variance erosion, GxE captive-to-wild
+  transfer, Smith-Hazel and Kempthorne-Nordskog restricted selection indices,
+  Lynch (1991) epistasis and Orr/Turelli-Orr Dobzhansky-Muller hybrid breakdown
+  models, coupled migration-selection-drift assisted gene flow and Ryman-Laikre
+  refuge allocation, REML animal-model and half-sib heritability estimation,
+  phenotyping power calculations, and weak-dependency extensions to
+  DecisionAnalysis.jl, PopulationViability.jl, ModelProvenance.jl, and
+  ResilienceCore.jl.
+keywords:
+  - quantitative genetics
+  - assisted gene flow
+  - selective breeding
+  - Bulmer effect
+  - outbreeding depression
+  - Dobzhansky-Muller incompatibilities
+  - Ryman-Laikre effect
+  - animal model REML
+  - heritability
+  - value of information
+  - Julia
