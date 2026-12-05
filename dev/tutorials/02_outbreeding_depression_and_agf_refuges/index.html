@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges · AssistedAdaptationDesign.jl</title><meta name="title" content="Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges · AssistedAdaptationDesign.jl"/><meta property="og:title" content="Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges · AssistedAdaptationDesign.jl"/><meta property="twitter:title" content="Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges · AssistedAdaptationDesign.jl"/><meta name="description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="og:description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="twitter:description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="og:url" content="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/02_outbreeding_depression_and_agf_refuges/"/><meta property="twitter:url" content="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/02_outbreeding_depression_and_agf_refuges/"/><link rel="canonical" href="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/02_outbreeding_depression_and_agf_refuges/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">AssistedAdaptationDesign.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../guide/">User Guide</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../01_multitrait_selection_gxe_and_bulmer/">Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer</a></li><li class="is-active"><a class="tocitem" href>Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges</a><ul class="internal"><li><a class="tocitem" href="#Balancing-Evolutionary-Rescue-Against-Outbreeding-and-Genetic-Dilution"><span>Balancing Evolutionary Rescue Against Outbreeding and Genetic Dilution</span></a></li><li><a class="tocitem" href="#Deceptive-F_1-Heterosis-Versus-F_2-Breakdown:-Lynch-(1991)-and-DMI-Purging"><span>Deceptive <span>$F_1$</span> Heterosis Versus <span>$F_2$</span> Breakdown: Lynch (1991) and DMI Purging</span></a></li><li><a class="tocitem" href="#Safe-Assisted-Gene-Flow-Migration-Window-[m_{\\min},-m_{\\max}]"><span>Safe Assisted Gene Flow Migration Window <span>$[m_{\min}, m_{\max}]$</span></span></a></li><li><a class="tocitem" href="#Joint-Ryman–Laikre-Supportive-Stocking-and-Split-Population-Wild-Refuge-Optimisation"><span>Joint Ryman–Laikre Supportive Stocking and Split-Population Wild Refuge Optimisation</span></a></li><li><a class="tocitem" href="#Stochastic-Genetic-Rescue-PVA-Bridge-(PopulationViability.jl)"><span>Stochastic Genetic-Rescue PVA Bridge (<code>PopulationViability.jl</code>)</span></a></li><li><a class="tocitem" href="#References"><span>References</span></a></li></ul></li><li><a class="tocitem" href="../03_heritability_estimation_and_phenotyping_voi/">Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information</a></li></ul></li><li><a class="tocitem" href="../../api/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/AssistedAdaptationDesign.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/AssistedAdaptationDesign.jl/blob/main/docs/src/tutorials/02_outbreeding_depression_and_agf_refuges.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Outbreeding-Depression,-Assisted-Gene-Flow-Windows,-and-Ryman-Laikre-Wild-Refuges"><a class="docs-heading-anchor" href="#Outbreeding-Depression,-Assisted-Gene-Flow-Windows,-and-Ryman-Laikre-Wild-Refuges">Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges</a><a id="Outbreeding-Depression,-Assisted-Gene-Flow-Windows,-and-Ryman-Laikre-Wild-Refuges-1"></a><a class="docs-heading-anchor-permalink" href="#Outbreeding-Depression,-Assisted-Gene-Flow-Windows,-and-Ryman-Laikre-Wild-Refuges" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#balancing-evolutionary-rescue-against-outbreeding-and-genetic-dilution">Balancing Evolutionary Rescue Against Outbreeding and Genetic Dilution</a></li><li><a href="#deceptive-f_1-heterosis-versus-f_2-breakdown-lynch-1991-and-dmi-purging">Deceptive <span>$F_1$</span> Heterosis Versus <span>$F_2$</span> Breakdown: Lynch (1991) and DMI Purging</a></li><li><a href="#safe-assisted-gene-flow-migration-window-m_min-m_max">Safe Assisted Gene Flow Migration Window <span>$[m_{\min}, m_{\max}]$</span></a></li><li><a href="#joint-rymanlaikre-supportive-stocking-and-split-population-wild-refuge-optimisation">Joint Ryman–Laikre Supportive Stocking and Split-Population Wild Refuge Optimisation</a></li><li><a href="#stochastic-genetic-rescue-pva-bridge-populationviabilityjl">Stochastic Genetic-Rescue PVA Bridge (<code>PopulationViability.jl</code>)</a></li></ul><h2 id="Balancing-Evolutionary-Rescue-Against-Outbreeding-and-Genetic-Dilution"><a class="docs-heading-anchor" href="#Balancing-Evolutionary-Rescue-Against-Outbreeding-and-Genetic-Dilution">Balancing Evolutionary Rescue Against Outbreeding and Genetic Dilution</a><a id="Balancing-Evolutionary-Rescue-Against-Outbreeding-and-Genetic-Dilution-1"></a><a class="docs-heading-anchor-permalink" href="#Balancing-Evolutionary-Rescue-Against-Outbreeding-and-Genetic-Dilution" title="Permalink"></a></h2><p>Assisted Gene Flow (AGF) and supportive captive breeding aim to accelerate climate adaptation by introducing pre-adapted alleles from warmer donor populations or selected broodstocks (Aitken and Whitlock 2013). Yet conservation managers face three coupled genetic risks that can turn a well-intentioned translocation into a net fitness loss:</p><ol><li><strong>Delayed <span>$F_2$</span>/backcross hybrid breakdown</strong> (Lynch 1991; Orr 1995;  Turelli and Orr 2000): <span>$F_1$</span> hybrids frequently display deceptive  heterosis while hiding recessive Dobzhansky–Muller incompatibilities  (DMIs) and coadapted epistatic gene complexes that break apart after  recombination in <span>$F_2$</span>, backcross, and <span>$F_3$</span> generations.</li><li><strong>Local-adaptation swamping</strong> (Bürger and Lynch 1995; Aitken and  Whitlock 2013): insufficient migration fails to track climate  velocity <span>$v_{\text{climate}}$</span>, whereas excessive migration  overshoots the current local optimum and inflates standing variance  load.</li><li><strong>Ryman–Laikre effective-size dilution</strong> (Ryman and Laikre 1991):  flooding a large wild population with offspring from a small captive  broodstock (<span>$N_{e,c} \ll N_{e,w}$</span>) collapses total <span>$N_e$</span> unless  bounded by a controlled stocking fraction and unstocked wild split  refuges.</li></ol><p>This vignette demonstrates <code>AssistedAdaptationDesign.jl</code>’s complete outbreeding, AGF, Ryman–Laikre refuge, and <code>PopulationViability.jl</code> coupling pipeline.</p><h2 id="Deceptive-F_1-Heterosis-Versus-F_2-Breakdown:-Lynch-(1991)-and-DMI-Purging"><a class="docs-heading-anchor" href="#Deceptive-F_1-Heterosis-Versus-F_2-Breakdown:-Lynch-(1991)-and-DMI-Purging">Deceptive <span>$F_1$</span> Heterosis Versus <span>$F_2$</span> Breakdown: Lynch (1991) and DMI Purging</a><a id="Deceptive-F_1-Heterosis-Versus-F_2-Breakdown:-Lynch-(1991)-and-DMI-Purging-1"></a><a class="docs-heading-anchor-permalink" href="#Deceptive-F_1-Heterosis-Versus-F_2-Breakdown:-Lynch-(1991)-and-DMI-Purging" title="Permalink"></a></h2><p>We first specify a six-parameter <code>LynchEpistasisModel</code> featuring dominance heterosis (<span>$d = 0.40$</span>, <span>$dd = 0.10$</span>) alongside strong parental coadaptation (<span>$aa = 0.34$</span>), and verify that weighted least-squares joint-scaling (<code>fit_lynch_epistasis</code>) cleanly rejects the 3-parameter additive–dominance null model (Lynch 1991). Next we evaluate a polygenic <code>DMIModel</code> (<span>$K = 22$</span> divergent substitutions, <span>$p_{\text{DMI}} = 0.04$</span>, recessive <span>$h_0 = 0.0, h_1 = 0.45, h_2 = 1.0$</span>, <span>$s = 0.14$</span>) (Orr 1995; Turelli and Orr 2000) and simulate 30 generations of deterministic two-locus purging starting from both a 100% <span>$F_1$</span> swarm and an asymmetric 20% donor admixture pulse.</p><pre><code class="language-julia hljs">include(&quot;../_common.jl&quot;)
+using AssistedAdaptationDesign
+using EffectivePopulationSize
+using Plots
+using PopulationViability
+using Random
+
+lynch = LynchEpistasisModel(1.0, 0.18, 0.40, 0.34, 0.04, 0.10)
+gens_lc = [:P1, :P2, :F1, :F2, :BC1, :BC2, :F3]
+means_lc = Float64[hybrid_generation_mean(lynch, g) for g in gens_lc]
+midp = 0.5 * (means_lc[1] + means_lc[2])
+
+fit_null = fit_lynch_epistasis(gens_lc, means_lc, fill(0.015, length(gens_lc)); epistasis = false)
+fit_full = fit_lynch_epistasis(gens_lc, means_lc, fill(0.015, length(gens_lc)); epistasis = true)
+
+dmi = DMIModel(; K = 22.0, p_dmi = 0.04, h0 = 0.0, h1 = 0.45, h2 = 1.0, s = 0.14)
+tr_f1 = simulate_hybrid_breakdown(dmi; n_generations = 30, start = :F1)
+tr_adm20 = simulate_hybrid_breakdown(dmi; n_generations = 30, initial_admixture = 0.20, start = :admixed)
+
+md_table(
+    [&quot;Generation&quot;, &quot;Lynch mean&quot;, &quot;Delta vs midparent&quot;, &quot;DMI score S&quot;, &quot;DMI fitness w&quot;],
+    [
+        [
+            g,
+            hybrid_generation_mean(lynch, g),
+            hybrid_generation_mean(lynch, g) - midp,
+            g === :F3 ? NaN : dmi_breakdown_score(dmi, g).total_score,
+            g === :F3 ? NaN : dmi_generation_fitness(dmi, g; exact_two_locus = true),
+        ] for g in gens_lc
+    ],
+)</code></pre><table><tr><th style="text-align: left">Generation</th><th style="text-align: right">Lynch mean</th><th style="text-align: right">Delta vs midparent</th><th style="text-align: right">DMI score S</th><th style="text-align: right">DMI fitness w</th></tr><tr><td style="text-align: left"><code>P1</code></td><td style="text-align: right">1.52</td><td style="text-align: right">0.18</td><td style="text-align: right">0.0</td><td style="text-align: right">1.0</td></tr><tr><td style="text-align: left"><code>P2</code></td><td style="text-align: right">1.16</td><td style="text-align: right">-0.18</td><td style="text-align: right">0.0</td><td style="text-align: right">1.0</td></tr><tr><td style="text-align: left"><code>F1</code></td><td style="text-align: right">1.5</td><td style="text-align: right">0.16</td><td style="text-align: right">0.0</td><td style="text-align: right">1.0</td></tr><tr><td style="text-align: left"><code>F2</code></td><td style="text-align: right">1.225</td><td style="text-align: right">-0.115</td><td style="text-align: right">1.617</td><td style="text-align: right">0.803</td></tr><tr><td style="text-align: left"><code>BC1</code></td><td style="text-align: right">1.41</td><td style="text-align: right">0.07</td><td style="text-align: right">1.04</td><td style="text-align: right">0.868</td></tr><tr><td style="text-align: left"><code>BC2</code></td><td style="text-align: right">1.21</td><td style="text-align: right">-0.13</td><td style="text-align: right">1.04</td><td style="text-align: right">0.868</td></tr><tr><td style="text-align: left"><code>F3</code></td><td style="text-align: right">1.106</td><td style="text-align: right">-0.234</td><td style="text-align: right">NaN</td><td style="text-align: right">NaN</td></tr></table><p>Look closely at the contrast between <span>$F_1$</span> and <span>$F_2$</span>: under Lynch (1991), <span>$F_1$</span> exceeds the midparent by +0.16 (heterosis) while <span>$F_2$</span> falls below the midparent by 0.115, and the additive–dominance null model is decisively rejected (<span>$\chi^2 =$</span> 309.0, <span>$\text{df} =$</span> 4). Under recessive DMIs (<span>$h_0 = 0$</span>), <span>$F_1$</span> suffers zero fitness loss (<span>$w = 1.0$</span>), concealing an immediate drop to 0.803 in <span>$F_2$</span> that takes dozens of generations to purge under symmetric admixture—whereas a 20% donor pulse purges minority incompatibilities much faster.</p><pre><code class="language-julia hljs">p1 = bar(
+    1:length(gens_lc), means_lc;
+    xticks = (1:length(gens_lc), String.(gens_lc)),
+    ylabel = &quot;Expected fitness / trait mean&quot;,
+    title = &quot;(A) Lynch (1991) Line-Cross Trajectory&quot;,
+    color = [:gray55, :gray55, :teal, :firebrick, :darkorange, :darkorange, :maroon],
+    linecolor = :black, lw = 0.6, legend = false, ylims = (0.9, 1.6),
+)
+hline!(p1, [midp]; color = :black, ls = :dash, lw = 1.5)
+annotate!(p1, 3, means_lc[3] + 0.045, text(&quot;F1 heterosis&quot;, 8, :center))
+annotate!(p1, 4, means_lc[4] + 0.045, text(&quot;F2 breakdown&quot;, 8, :center))
+
+p2 = plot(
+    tr_f1.generations, tr_f1.mean_fitness;
+    label = &quot;F1 swarm (50/50)&quot;, color = :firebrick, lw = 2.5,
+    xlabel = &quot;Generation&quot;, ylabel = &quot;Relative hybrid viability fitness&quot;,
+    title = &quot;(B) DMI Hybrid Breakdown &amp; Purging&quot;, ylims = (0.55, 1.03), legend = :bottomright,
+)
+plot!(p2, tr_adm20.generations, tr_adm20.mean_fitness; label = &quot;20% donor admixture&quot;, color = :steelblue, lw = 2.5)
+hline!(p2, [1.0]; label = &quot;Parental baseline&quot;, color = :gray45, ls = :dot)
+
+fig1 = plot(p1, p2; layout = (1, 2), size = (1040, 380), margin = 5Plots.mm)
+png_figure(fig1)</code></pre><p><img src="../02_outbreeding_depression_and_agf_refuges_files/figure-commonmark/cell-3-output-1.png" alt/></p><h2 id="Safe-Assisted-Gene-Flow-Migration-Window-[m_{\\min},-m_{\\max}]"><a class="docs-heading-anchor" href="#Safe-Assisted-Gene-Flow-Migration-Window-[m_{\\min},-m_{\\max}]">Safe Assisted Gene Flow Migration Window <span>$[m_{\min}, m_{\max}]$</span></a><a id="Safe-Assisted-Gene-Flow-Migration-Window-[m_{\\min},-m_{\\max}]-1"></a><a class="docs-heading-anchor-permalink" href="#Safe-Assisted-Gene-Flow-Migration-Window-[m_{\\min},-m_{\\max}]" title="Permalink"></a></h2><p>We next parameterise a coupled migration–selection–drift <code>AssistedGeneFlowModel</code> facing climate velocity <span>$v_{\text{climate}} = 0.16$</span> SD/generation with a warm-preadapted donor (<span>$\Delta\theta = +2.0$</span> SD ahead of the current optimum), and compute the exact quasi-stationary safe migration window <code>[m_min, m_max]</code> both without and with an outbreeding penalty (<span>$\delta_{\text{out}} = 0.18$</span>).</p><pre><code class="language-julia hljs">agf_base = AssistedGeneFlowModel(;
+    r_max = 0.35, carrying_capacity = 800.0, omega2 = 6.0,
+    V_A0 = 0.25, V_E = 0.75, V_M = 0.002,
+    v_climate = 0.16, donor_mismatch = 2.0, migration_rate = 0.0,
+    N0 = 300.0, outbreeding_penalty = 0.0, n_generations = 70,
+)
+agf_dmi = AssistedGeneFlowModel(;
+    r_max = 0.35, carrying_capacity = 800.0, omega2 = 6.0,
+    V_A0 = 0.25, V_E = 0.75, V_M = 0.002,
+    v_climate = 0.16, donor_mismatch = 2.0, migration_rate = 0.0,
+    N0 = 300.0, outbreeding_penalty = 0.18, n_generations = 70,
+)
+
+b_clean = critical_migration_bounds(agf_base)
+b_dmi = critical_migration_bounds(agf_dmi)
+
+tr_no_agf = simulate_agf(agf_base)
+tr_opt_agf = simulate_agf(AssistedGeneFlowModel(;
+    r_max = 0.35, carrying_capacity = 800.0, omega2 = 6.0,
+    V_A0 = 0.25, V_E = 0.75, V_M = 0.002,
+    v_climate = 0.16, donor_mismatch = 2.0, migration_rate = b_clean.m_opt,
+    N0 = 300.0, n_generations = 70,
+))
+tr_swamp_agf = simulate_agf(AssistedGeneFlowModel(;
+    r_max = 0.35, carrying_capacity = 800.0, omega2 = 6.0,
+    V_A0 = 0.25, V_E = 0.75, V_M = 0.002,
+    v_climate = 0.16, donor_mismatch = 2.0, migration_rate = 0.85,
+    N0 = 300.0, n_generations = 70,
+))
+
+md_table(
+    [&quot;Scenario&quot;, &quot;m_min&quot;, &quot;m_opt&quot;, &quot;m_max&quot;, &quot;r*(0)&quot;, &quot;r*(m_opt)&quot;],
+    [
+        [&quot;No outbreeding penalty&quot;, b_clean.m_min, b_clean.m_opt, b_clean.m_max, b_clean.no_agf_growth_rate, b_clean.max_growth_rate],
+        [&quot;With outbreeding penalty (0.18)&quot;, b_dmi.m_min, b_dmi.m_opt, b_dmi.m_max, b_dmi.no_agf_growth_rate, b_dmi.max_growth_rate],
+    ],
+)</code></pre><table><tr><th style="text-align: left">Scenario</th><th style="text-align: right">m_min</th><th style="text-align: right">m_opt</th><th style="text-align: right">m_max</th><th style="text-align: right">r*(0)</th><th style="text-align: right">r*(m_opt)</th></tr><tr><td style="text-align: left">No outbreeding penalty</td><td style="text-align: right">0.011</td><td style="text-align: right">0.074</td><td style="text-align: right">0.833</td><td style="text-align: right">-1.161</td><td style="text-align: right">0.251</td></tr><tr><td style="text-align: left">With outbreeding penalty (0.18)</td><td style="text-align: right">0.011</td><td style="text-align: right">0.065</td><td style="text-align: right">0.376</td><td style="text-align: right">-1.161</td><td style="text-align: right">0.227</td></tr></table><h2 id="Joint-Ryman–Laikre-Supportive-Stocking-and-Split-Population-Wild-Refuge-Optimisation"><a class="docs-heading-anchor" href="#Joint-Ryman–Laikre-Supportive-Stocking-and-Split-Population-Wild-Refuge-Optimisation">Joint Ryman–Laikre Supportive Stocking and Split-Population Wild Refuge Optimisation</a><a id="Joint-Ryman–Laikre-Supportive-Stocking-and-Split-Population-Wild-Refuge-Optimisation-1"></a><a class="docs-heading-anchor-permalink" href="#Joint-Ryman–Laikre-Supportive-Stocking-and-Split-Population-Wild-Refuge-Optimisation" title="Permalink"></a></h2><p>When a captive broodstock has effective size <span>$N_{e,c} = 25$</span> supplementing a wild population of <span>$N_{e,w} = 400$</span>, unrestricted stocking collapses total effective size via the Ryman–Laikre effect (Ryman and Laikre 1991). Using <code>optimal_broodstock_split</code>, we jointly optimise the stocked-zone captive fraction <span>$x$</span> and unstocked wild refuge fraction <span>$r_{\text{refuge}}$</span> subject to maintaining <span>$N_{e,\text{combined}} / N_{e,w} \ge 0.60$</span>, where expected long-term persistence combines adaptive gain in the managed compartment and wild evolutionary insurance in the unstocked refuge.</p><pre><code class="language-julia hljs">ne_w = 400.0
+ne_c = 25.0
+persistence_obj(x, r) = (1.0 - r) * (0.40 + 0.50 * (1.0 - exp(-6.0 * x))) + 0.55 * r + 0.18 * sqrt(r * (1.0 - r))
+
+split_res = optimal_broodstock_split(
+    ne_w, ne_c, persistence_obj;
+    min_ne_ratio = 0.60,
+    refuge_fractions = 0.0:0.05:0.8,
+    stocking_grid = 0.0:0.02:1.0,
+)
+
+# Extract Pareto profile of best feasible objective vs refuge fraction r
+r_unique = sort(unique(row.refuge_fraction for row in split_res.grid))
+best_obj_by_r = Float64[]
+best_x_by_r = Float64[]
+for r in r_unique
+    sub = [row for row in split_res.grid if row.refuge_fraction == r &amp;&amp; row.feasible]
+    if isempty(sub)
+        push!(best_obj_by_r, NaN)
+        push!(best_x_by_r, NaN)
+    else
+        _, bi = findmax(row.adaptive_gain for row in sub)
+        push!(best_obj_by_r, sub[bi].adaptive_gain)
+        push!(best_x_by_r, sub[bi].stocking_fraction)
+    end
+end
+
+p3 = plot(
+    tr_no_agf.generations, tr_no_agf.abundance;
+    label = &quot;No AGF (m = 0)&quot;, color = :firebrick, lw = 2.5,
+    xlabel = &quot;Generation&quot;, ylabel = &quot;Population abundance (N_t)&quot;,
+    title = &quot;(A) Assisted Gene Flow Rescue vs. Swamping&quot;, legend = :right,
+)
+plot!(p3, tr_opt_agf.generations, tr_opt_agf.abundance; label = &quot;Optimal AGF (m = $(round(b_clean.m_opt; digits = 2)))&quot;, color = :teal, lw = 2.5)
+plot!(p3, tr_swamp_agf.generations, tr_swamp_agf.abundance; label = &quot;Swamped AGF (m = 0.85)&quot;, color = :darkorange, ls = :dash, lw = 2.2)
+
+p4 = plot(
+    r_unique, best_obj_by_r;
+    label = &quot;Max feasible persistence&quot;, color = :navy, lw = 2.5, marker = :circle, ms = 3.5,
+    xlabel = &quot;Unstocked wild refuge fraction (r_refuge)&quot;,
+    ylabel = &quot;Expected persistence objective&quot;,
+    title = &quot;(B) Ryman-Laikre Refuge Allocation (Ne &gt;= 60% wild)&quot;, legend = :bottomright,
+)
+vline!(p4, [split_res.optimal_refuge_fraction]; label = &quot;Optimal r* = $(round(split_res.optimal_refuge_fraction; digits = 2))&quot;, color = :teal, ls = :dash, lw = 2.0)
+
+fig2 = plot(p3, p4; layout = (1, 2), size = (1040, 380), margin = 5Plots.mm)
+png_figure(fig2)</code></pre><p><img src="../02_outbreeding_depression_and_agf_refuges_files/figure-commonmark/cell-5-output-1.png" alt/></p><h2 id="Stochastic-Genetic-Rescue-PVA-Bridge-(PopulationViability.jl)"><a class="docs-heading-anchor" href="#Stochastic-Genetic-Rescue-PVA-Bridge-(PopulationViability.jl)">Stochastic Genetic-Rescue PVA Bridge (<code>PopulationViability.jl</code>)</a><a id="Stochastic-Genetic-Rescue-PVA-Bridge-(PopulationViability.jl)-1"></a><a class="docs-heading-anchor-permalink" href="#Stochastic-Genetic-Rescue-PVA-Bridge-(PopulationViability.jl)" title="Permalink"></a></h2><p>Finally, loading <code>PopulationViability</code> activates <code>AssistedAdaptationDesignPopulationViabilityExt</code>. <code>agf_to_genetic_rescue_spec</code> translates our <code>AssistedGeneFlowModel</code> and <code>DMIModel</code> directly into a <code>PopulationViability.GeneticRescueSpec</code> carrying the DMI-derived <span>$F_2$</span> outbreeding penalty, and evaluates paired Common Random Numbers rescue trajectories:</p><pre><code class="language-julia hljs">U_pva = [0.38 0.0; 0.30 0.74]
+F_pva = [0.0 1.45; 0.0 0.0]
+demog = StochasticPVAModel(U_pva, F_pva; carrying_capacity = 350.0, env_sd_survival = 0.09)
+
+agf_pva = AssistedGeneFlowModel(;
+    migration_rate = 0.05, ne_nc_ratio = 0.25, N0 = 100.0, n_generations = 30,
+)
+spec_clean = agf_to_genetic_rescue_spec(
+    agf_pva, demog; n0 = [50.0, 50.0], n_reps = 150, frequency = 5, initial_inbreeding = 0.15,
+)
+spec_dmi = agf_to_genetic_rescue_spec(
+    agf_pva, demog; n0 = [50.0, 50.0], dmi_model = dmi, n_reps = 150, frequency = 5, initial_inbreeding = 0.15,
+)
+
+sim_clean = simulate_genetic_rescue(spec_clean; rng = Xoshiro(42))
+sim_dmi = simulate_genetic_rescue(spec_dmi; rng = Xoshiro(42))
+
+md_table(
+    [&quot;PVA Genetic Rescue Spec&quot;, &quot;Outbreeding penalty&quot;, &quot;Baseline P(ext)&quot;, &quot;Rescued P(ext)&quot;, &quot;Inbreeding reduction&quot;],
+    [
+        [&quot;No DMI penalty&quot;, spec_clean.outbreeding_penalty, sim_clean.baseline_extinction_prob, sim_clean.rescued_extinction_prob, sim_clean.inbreeding_reduction],
+        [&quot;DMI-calibrated F2 penalty&quot;, spec_dmi.outbreeding_penalty, sim_dmi.baseline_extinction_prob, sim_dmi.rescued_extinction_prob, sim_dmi.inbreeding_reduction],
+    ],
+)</code></pre><table><tr><th style="text-align: left">PVA Genetic Rescue Spec</th><th style="text-align: right">Outbreeding penalty</th><th style="text-align: right">Baseline P(ext)</th><th style="text-align: right">Rescued P(ext)</th><th style="text-align: right">Inbreeding reduction</th></tr><tr><td style="text-align: left">No DMI penalty</td><td style="text-align: right">0.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">0.015</td></tr><tr><td style="text-align: left">DMI-calibrated F2 penalty</td><td style="text-align: right">0.197</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0</td><td style="text-align: right">0.056</td></tr></table><p>In the final tutorial (<a href="../03_heritability_estimation_and_phenotyping_voi/">Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information</a>), we show how to estimate unknown narrow-sense heritability empirically and decide how many phenotyping families are worth funding before committing to a breeding programme.</p><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><ul><li>Aitken, Sally N., and Michael C. Whitlock. 2013. “Assisted Gene Flow to Facilitate Local Adaptation to Climate Change.” <em>Annual Review of Ecology, Evolution, and Systematics</em> 44: 367–88. <a href="https://doi.org/10.1146/annurev-ecolsys-110512-135747">https://doi.org/10.1146/annurev-ecolsys-110512-135747</a>.</li></ul><ul><li>Bürger, Reinhard, and Michael Lynch. 1995. “Evolution and Extinction in a Changing Environment: A Quantitative-Genetic Analysis.” <em>Evolution</em> 49 (1): 151–63. <a href="https://doi.org/10.1111/j.1558-5646.1995.tb05967.x">https://doi.org/10.1111/j.1558-5646.1995.tb05967.x</a>.</li></ul><ul><li>Lynch, Michael. 1991. “The Genetic Interpretation of Inbreeding Depression and Outbreeding Depression.” <em>Evolution</em> 45 (3): 622–29. <a href="https://doi.org/10.1111/j.1558-5646.1991.tb04333.x">https://doi.org/10.1111/j.1558-5646.1991.tb04333.x</a>.</li></ul><ul><li>Orr, H. Allen. 1995. “The Population Genetics of Speciation: The Evolution of Hybrid Incompatibilities.” <em>Genetics</em> 139 (4): 1805–13. <a href="https://doi.org/10.1093/genetics/139.4.1805">https://doi.org/10.1093/genetics/139.4.1805</a>.</li></ul><ul><li>Ryman, Nils, and Linda Laikre. 1991. “Effects of Supportive Breeding on the Genetically Effective Population Size.” <em>Conservation Biology</em> 5 (3): 325–29. <a href="https://doi.org/10.1111/j.1523-1739.1991.tb00144.x">https://doi.org/10.1111/j.1523-1739.1991.tb00144.x</a>.</li></ul><ul><li>Turelli, Michael, and H. Allen Orr. 2000. “Dominance, Epistasis and the Genetics of Postzygotic Isolation.” <em>Genetics</em> 154 (4): 1663–79. <a href="https://doi.org/10.1093/genetics/154.4.1663">https://doi.org/10.1093/genetics/154.4.1663</a>.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../01_multitrait_selection_gxe_and_bulmer/">« Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer</a><a class="docs-footer-nextpage" href="../03_heritability_estimation_and_phenotyping_voi/">Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 5 December 2026 00:09">Saturday 5 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

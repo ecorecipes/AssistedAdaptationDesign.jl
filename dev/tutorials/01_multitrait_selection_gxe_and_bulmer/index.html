@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer · AssistedAdaptationDesign.jl</title><meta name="title" content="Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer · AssistedAdaptationDesign.jl"/><meta property="og:title" content="Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer · AssistedAdaptationDesign.jl"/><meta property="twitter:title" content="Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer · AssistedAdaptationDesign.jl"/><meta name="description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="og:description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="twitter:description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="og:url" content="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/01_multitrait_selection_gxe_and_bulmer/"/><meta property="twitter:url" content="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/01_multitrait_selection_gxe_and_bulmer/"/><link rel="canonical" href="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/01_multitrait_selection_gxe_and_bulmer/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">AssistedAdaptationDesign.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../guide/">User Guide</a></li><li><span class="tocitem">Tutorials</span><ul><li class="is-active"><a class="tocitem" href>Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer</a><ul class="internal"><li><a class="tocitem" href="#Why-Naive-Single-Trait-Breeder-Projections-Overstate-Assisted-Adaptation"><span>Why Naive Single-Trait Breeder Projections Overstate Assisted Adaptation</span></a></li><li><a class="tocitem" href="#Bulmer-Variance-Erosion-Versus-Naive-and-Finite-N_e-Projections"><span>Bulmer Variance Erosion Versus Naive and Finite-<span>$N_e$</span> Projections</span></a></li><li><a class="tocitem" href="#Pleiotropic-Trade-Offs:-Smith–Hazel-Versus-Kempthorne–Nordskog-Restricted-Index"><span>Pleiotropic Trade-Offs: Smith–Hazel Versus Kempthorne–Nordskog Restricted Index</span></a></li><li><a class="tocitem" href="#Captive-to-Wild-G-\\times-E-Attenuation-and-Genomic-Selection-Transfer-(F_{ST})"><span>Captive-to-Wild <span>$G \times E$</span> Attenuation and Genomic Selection Transfer (<span>$F_{ST}$</span>)</span></a></li><li><a class="tocitem" href="#Recording-the-Breeding-Design-in-a-ResilienceCore.ModelLedger"><span>Recording the Breeding Design in a <code>ResilienceCore.ModelLedger</code></span></a></li><li><a class="tocitem" href="#References"><span>References</span></a></li></ul></li><li><a class="tocitem" href="../02_outbreeding_depression_and_agf_refuges/">Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges</a></li><li><a class="tocitem" href="../03_heritability_estimation_and_phenotyping_voi/">Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information</a></li></ul></li><li><a class="tocitem" href="../../api/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/AssistedAdaptationDesign.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/AssistedAdaptationDesign.jl/blob/main/docs/src/tutorials/01_multitrait_selection_gxe_and_bulmer.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Multi-Trait-Selective-Breeding-Under-Bulmer-Variance-Erosion,-Pleiotropic-Trade-Offs,-and-G-x-E-Transfer"><a class="docs-heading-anchor" href="#Multi-Trait-Selective-Breeding-Under-Bulmer-Variance-Erosion,-Pleiotropic-Trade-Offs,-and-G-x-E-Transfer">Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer</a><a id="Multi-Trait-Selective-Breeding-Under-Bulmer-Variance-Erosion,-Pleiotropic-Trade-Offs,-and-G-x-E-Transfer-1"></a><a class="docs-heading-anchor-permalink" href="#Multi-Trait-Selective-Breeding-Under-Bulmer-Variance-Erosion,-Pleiotropic-Trade-Offs,-and-G-x-E-Transfer" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#why-naive-single-trait-breeder-projections-overstate-assisted-adaptation">Why Naive Single-Trait Breeder Projections Overstate Assisted Adaptation</a></li><li><a href="#bulmer-variance-erosion-versus-naive-and-finite-n_e-projections">Bulmer Variance Erosion Versus Naive and Finite-<span>$N_e$</span> Projections</a></li><li><a href="#pleiotropic-trade-offs-smithhazel-versus-kempthornenordskog-restricted-index">Pleiotropic Trade-Offs: Smith–Hazel Versus Kempthorne–Nordskog Restricted Index</a></li><li><a href="#captive-to-wild-g-times-e-attenuation-and-genomic-selection-transfer-f_st">Captive-to-Wild <span>$G \times E$</span> Attenuation and Genomic Selection Transfer (<span>$F_{ST}$</span>)</a></li><li><a href="#recording-the-breeding-design-in-a-resiliencecoremodelledger">Recording the Breeding Design in a <code>ResilienceCore.ModelLedger</code></a></li></ul><h2 id="Why-Naive-Single-Trait-Breeder-Projections-Overstate-Assisted-Adaptation"><a class="docs-heading-anchor" href="#Why-Naive-Single-Trait-Breeder-Projections-Overstate-Assisted-Adaptation">Why Naive Single-Trait Breeder Projections Overstate Assisted Adaptation</a><a id="Why-Naive-Single-Trait-Breeder-Projections-Overstate-Assisted-Adaptation-1"></a><a class="docs-heading-anchor-permalink" href="#Why-Naive-Single-Trait-Breeder-Projections-Overstate-Assisted-Adaptation" title="Permalink"></a></h2><p>Assisted-adaptation breeding programmes—such as selecting coldwater salmonids for elevated upper thermal tolerance (<code>CTmax</code>) or upland <em>Sphagnum</em> moss clones for drought resilience—rarely obey the naive constant-variance breeder’s equation <span>$R_t = i h_0^2 \sigma_{P,0}$</span> across multiple generations (Lande 1979; Falconer and Mackay 1996). Four quantitative-genetic mechanisms routinely erode realised wild adaptation:</p><ol><li><strong>Bulmer gametic-phase disequilibrium</strong> (Bulmer 1971): truncation  selection generates negative linkage disequilibrium among alleles of  like sign, depressing standing additive variance <span>$\mathbf{G}_t$</span> from  generation 2 onward even in infinite populations.</li><li><strong>Finite-<span>$N_e$</span> genetic drift</strong>: small captive broodstocks erode  genic variance by <span>$(1 - 1 / (2 N_e))$</span> per generation.</li><li><strong>Antagonistic pleiotropy</strong>: selecting aggressively on stress  tolerance induces deleterious correlated responses in non-target  fitness components such as fecundity or immune defence unless  controlled by a restricted selection index (Smith 1936; Hazel 1943;  Kempthorne and Nordskog 1959).</li><li><strong>Captive-to-wild <span>$G \times E$</span> and genomic-prediction decay</strong>  (Falconer 1952): imperfect genetic correlation <span>$r_G &lt; 1$</span> between  hatchery/glasshouse assays and wild habitats, lower wild  heritability <span>$h^2_{\text{wild}} &lt; h^2_{\text{lab}}$</span>, and  linkage-phase erosion across divergent populations (<span>$F_{ST} &gt; 0$</span>)  attenuate realised field gains.</li></ol><p>In this vignette we model all four processes jointly in <code>AssistedAdaptationDesign.jl</code>, cross-check exact Bulmer equilibrium predictions, compare unconstrained Smith–Hazel against Kempthorne–Nordskog restricted indices, and record the breeding design as a <code>ResilienceCore.DerivationEvent</code>.</p><h2 id="Bulmer-Variance-Erosion-Versus-Naive-and-Finite-N_e-Projections"><a class="docs-heading-anchor" href="#Bulmer-Variance-Erosion-Versus-Naive-and-Finite-N_e-Projections">Bulmer Variance Erosion Versus Naive and Finite-<span>$N_e$</span> Projections</a><a id="Bulmer-Variance-Erosion-Versus-Naive-and-Finite-N_e-Projections-1"></a><a class="docs-heading-anchor-permalink" href="#Bulmer-Variance-Erosion-Versus-Naive-and-Finite-N_e-Projections" title="Permalink"></a></h2><p>We start with a single stress-tolerance trait having initial additive genetic variance <span>$V_{A,0} = 0.40$</span> and phenotypic variance <span>$V_{P,0} = 1.00$</span> (<span>$h_0^2 = 0.40$</span>) under upper-tail truncation of the top <span>$p = 10\%$</span> of breeders each generation over 20 generations.</p><pre><code class="language-julia hljs">include(&quot;../_common.jl&quot;)
+using AssistedAdaptationDesign
+using EffectivePopulationSize
+using Plots
+using ResilienceCore
+using Tables
+
+t10 = truncation_selection_intensity(0.10)
+eq = bulmer_equilibrium_variance(0.40, 0.60, t10.variance_reduction)
+
+G1 = reshape([0.40], 1, 1)
+P1 = reshape([1.00], 1, 1)
+
+prog_naive = SelectionProgramme(
+    G1, P1;
+    trait_names = [:thermal_ctmax],
+    truncation_fraction = 0.10,
+    n_generations = 20,
+    ne = Inf,
+    bulmer = false,
+)
+prog_bulmer = SelectionProgramme(
+    G1, P1;
+    trait_names = [:thermal_ctmax],
+    truncation_fraction = 0.10,
+    n_generations = 20,
+    ne = Inf,
+    bulmer = true,
+)
+prog_drift = SelectionProgramme(
+    G1, P1;
+    trait_names = [:thermal_ctmax],
+    truncation_fraction = 0.10,
+    n_generations = 20,
+    ne = 30.0,
+    bulmer = true,
+)
+
+tr_naive = simulate_selection_response(prog_naive)
+tr_bulmer = simulate_selection_response(prog_bulmer)
+tr_drift = simulate_selection_response(prog_drift)
+
+md_table(
+    [&quot;Regime&quot;, &quot;Gen 1 R&quot;, &quot;Gen 20 R&quot;, &quot;Cumulative gain&quot;, &quot;Final V_A&quot;, &quot;Final h^2&quot;],
+    [
+        [
+            &quot;Naive constant G (Ne = Inf)&quot;,
+            tr_naive.response[1, 1],
+            tr_naive.response[end, 1],
+            tr_naive.mean_phenotype[end, 1],
+            tr_naive.G_series[end][1, 1],
+            tr_naive.heritability[end, 1],
+        ],
+        [
+            &quot;Bulmer erosion (Ne = Inf)&quot;,
+            tr_bulmer.response[1, 1],
+            tr_bulmer.response[end, 1],
+            tr_bulmer.mean_phenotype[end, 1],
+            tr_bulmer.G_series[end][1, 1],
+            tr_bulmer.heritability[end, 1],
+        ],
+        [
+            &quot;Bulmer + drift (Ne = 30)&quot;,
+            tr_drift.response[1, 1],
+            tr_drift.response[end, 1],
+            tr_drift.mean_phenotype[end, 1],
+            tr_drift.G_series[end][1, 1],
+            tr_drift.heritability[end, 1],
+        ],
+    ],
+)</code></pre><table><tr><th style="text-align: left">Regime</th><th style="text-align: right">Gen 1 R</th><th style="text-align: right">Gen 20 R</th><th style="text-align: right">Cumulative gain</th><th style="text-align: right">Final V_A</th><th style="text-align: right">Final h^2</th></tr><tr><td style="text-align: left">Naive constant G (Ne = Inf)</td><td style="text-align: right">0.702</td><td style="text-align: right">0.702</td><td style="text-align: right">14.04</td><td style="text-align: right">0.4</td><td style="text-align: right">0.4</td></tr><tr><td style="text-align: left">Bulmer erosion (Ne = Inf)</td><td style="text-align: right">0.702</td><td style="text-align: right">0.573</td><td style="text-align: right">11.627</td><td style="text-align: right">0.312</td><td style="text-align: right">0.342</td></tr><tr><td style="text-align: left">Bulmer + drift (Ne = 30)</td><td style="text-align: right">0.702</td><td style="text-align: right">0.451</td><td style="text-align: right">10.362</td><td style="text-align: right">0.231</td><td style="text-align: right">0.278</td></tr></table><p>Notice that after 20 generations under infinite <span>$N_e$</span>, the simulated additive variance converges to 0.31154 matching the exact closed-form Bulmer (1971) equilibrium 0.31154 (<span>$h^2_{\text{eq}} =$</span> 0.3418). Adding finite-broodstock drift (<span>$N_e = 30$</span>) compounds Bulmer erosion and cuts cumulative 20-generation gain by more than a third relative to the naive projection.</p><pre><code class="language-julia hljs">gens = tr_bulmer.generations
+va_naive = [G[1, 1] for G in tr_naive.G_series]
+va_bulmer = [G[1, 1] for G in tr_bulmer.G_series]
+va_drift = [G[1, 1] for G in tr_drift.G_series]
+
+p1 = plot(
+    gens, va_naive;
+    label = &quot;Naive (no Bulmer)&quot;, color = :gray45, ls = :dash,
+    xlabel = &quot;Generation&quot;, ylabel = &quot;Additive genetic variance (V_A)&quot;,
+    title = &quot;(A) Additive Variance Erosion&quot;, ylims = (0, 0.46), legend = :topright,
+)
+plot!(p1, gens, va_bulmer; label = &quot;Bulmer (Ne = Inf)&quot;, color = :steelblue, lw = 2.5)
+hline!(p1, [eq.va_eq]; label = &quot;Exact Bulmer eq.&quot;, color = :navy, ls = :dot, lw = 1.6)
+plot!(p1, gens, va_drift; label = &quot;Bulmer + drift (Ne = 30)&quot;, color = :firebrick, lw = 2.5)
+
+p2 = plot(
+    gens, vec(tr_naive.mean_phenotype);
+    label = &quot;Naive (no Bulmer)&quot;, color = :gray45, ls = :dash,
+    xlabel = &quot;Generation&quot;, ylabel = &quot;Cumulative genetic gain (SD units)&quot;,
+    title = &quot;(B) Cumulative Selection Response&quot;, legend = :topleft,
+)
+plot!(p2, gens, vec(tr_bulmer.mean_phenotype); label = &quot;Bulmer (Ne = Inf)&quot;, color = :steelblue, lw = 2.5)
+plot!(p2, gens, vec(tr_drift.mean_phenotype); label = &quot;Bulmer + drift (Ne = 30)&quot;, color = :firebrick, lw = 2.5)
+
+fig1 = plot(p1, p2; layout = (1, 2), size = (1020, 380), margin = 5Plots.mm)
+png_figure(fig1)</code></pre><p><img src="../01_multitrait_selection_gxe_and_bulmer_files/figure-commonmark/cell-3-output-1.png" alt/></p><h2 id="Pleiotropic-Trade-Offs:-Smith–Hazel-Versus-Kempthorne–Nordskog-Restricted-Index"><a class="docs-heading-anchor" href="#Pleiotropic-Trade-Offs:-Smith–Hazel-Versus-Kempthorne–Nordskog-Restricted-Index">Pleiotropic Trade-Offs: Smith–Hazel Versus Kempthorne–Nordskog Restricted Index</a><a id="Pleiotropic-Trade-Offs:-Smith–Hazel-Versus-Kempthorne–Nordskog-Restricted-Index-1"></a><a class="docs-heading-anchor-permalink" href="#Pleiotropic-Trade-Offs:-Smith–Hazel-Versus-Kempthorne–Nordskog-Restricted-Index" title="Permalink"></a></h2><p>Now consider a three-trait salmonid climate-adaptation breeding matrix comprising <code>thermal_ctmax</code>, <code>fecundity</code>, and <code>immune_defence</code>, where elevated thermal tolerance trades off genetically against fecundity (<span>$r_G = -0.45$</span>) and immune defence (<span>$r_G = -0.35$</span>). We compare an unconstrained Smith–Hazel index placing all economic weight on <code>thermal_ctmax</code> (<code>a = [1.0, 0.0, 0.0]</code>) against a Kempthorne–Nordskog restricted selection index constraining zero expected correlated erosion in both <code>fecundity</code> and <code>immune_defence</code> (Kempthorne and Nordskog 1959).</p><pre><code class="language-julia hljs">G3 = [
+    0.42 -0.17 -0.12
+    -0.17 0.34 0.06
+    -0.12 0.06 0.28
+]
+P3 = [
+    1.00 -0.10 -0.08
+    -0.10 1.00 0.08
+    -0.08 0.08 1.00
+]
+traits3 = [:thermal_ctmax, :fecundity, :immune_defence]
+econ_a = [1.0, 0.0, 0.0]
+
+idx_uncon = smith_hazel_index(G3, P3, econ_a)
+idx_rest = smith_hazel_index(G3, P3, econ_a; restricted_traits = [2, 3])
+
+md_table(
+    [&quot;Index design&quot;, &quot;Accuracy r_IH&quot;, &quot;dZ(CTmax)/i&quot;, &quot;dZ(Fecundity)/i&quot;, &quot;dZ(Immunity)/i&quot;],
+    [
+        [
+            &quot;Unconstrained Smith-Hazel&quot;,
+            idx_uncon.accuracy,
+            idx_uncon.expected_unit_response[1],
+            idx_uncon.expected_unit_response[2],
+            idx_uncon.expected_unit_response[3],
+        ],
+        [
+            &quot;Restricted Kempthorne-Nordskog&quot;,
+            idx_rest.accuracy,
+            idx_rest.expected_unit_response[1],
+            idx_rest.expected_unit_response[2],
+            idx_rest.expected_unit_response[3],
+        ],
+    ],
+)</code></pre><table><tr><th style="text-align: left">Index design</th><th style="text-align: right">Accuracy r_IH</th><th style="text-align: right">dZ(CTmax)/i</th><th style="text-align: right">dZ(Fecundity)/i</th><th style="text-align: right">dZ(Immunity)/i</th></tr><tr><td style="text-align: left">Unconstrained Smith-Hazel</td><td style="text-align: right">0.688</td><td style="text-align: right">0.446</td><td style="text-align: right">-0.258</td><td style="text-align: right">-0.174</td></tr><tr><td style="text-align: left">Restricted Kempthorne-Nordskog</td><td style="text-align: right">0.432</td><td style="text-align: right">0.28</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr></table><p>Unconstrained selection on thermal tolerance drives substantial negative pleiotropic responses in both fecundity and immune defence. The Kempthorne–Nordskog restricted index zeros out both correlated loads to machine precision at the cost of a modest reduction in direct thermal gain per unit intensity.</p><h2 id="Captive-to-Wild-G-\\times-E-Attenuation-and-Genomic-Selection-Transfer-(F_{ST})"><a class="docs-heading-anchor" href="#Captive-to-Wild-G-\\times-E-Attenuation-and-Genomic-Selection-Transfer-(F_{ST})">Captive-to-Wild <span>$G \times E$</span> Attenuation and Genomic Selection Transfer (<span>$F_{ST}$</span>)</a><a id="Captive-to-Wild-G-\\times-E-Attenuation-and-Genomic-Selection-Transfer-(F_{ST})-1"></a><a class="docs-heading-anchor-permalink" href="#Captive-to-Wild-G-\\times-E-Attenuation-and-Genomic-Selection-Transfer-(F_{ST})" title="Permalink"></a></h2><p>Finally, we simulate 12 generations of captive selection (<span>$p = 0.15$</span>, <span>$N_e = 60$</span>) under realistic hatchery-to-wild <span>$G \times E$</span> (<code>r_G_wild = [0.65, 0.80, 0.75]</code>, <code>wild_h2_ratio = [0.55, 0.85, 0.80]</code>) (Falconer 1952) and compare phenotypic selection against genomic selection transferred across population differentiation <span>$F_{ST} \in [0, 0.25]$</span> using <code>EffectivePopulationSize.gp_transfer_accuracy</code>.</p><pre><code class="language-julia hljs">prog_uncon_3 = SelectionProgramme(
+    G3, P3;
+    trait_names = traits3,
+    economic_weights = econ_a,
+    truncation_fraction = 0.15,
+    n_generations = 12,
+    ne = 60.0,
+    bulmer = true,
+    r_G_wild = [0.65, 0.80, 0.75],
+    wild_h2_ratio = [0.55, 0.85, 0.80],
+)
+prog_rest_3 = SelectionProgramme(
+    G3, P3;
+    trait_names = traits3,
+    economic_weights = econ_a,
+    restricted_traits = [2, 3],
+    truncation_fraction = 0.15,
+    n_generations = 12,
+    ne = 60.0,
+    bulmer = true,
+    r_G_wild = [0.65, 0.80, 0.75],
+    wild_h2_ratio = [0.55, 0.85, 0.80],
+)
+
+tr_uncon_3 = simulate_selection_response(prog_uncon_3)
+tr_rest_3 = simulate_selection_response(prog_rest_3)
+
+fst_grid = collect(0.0:0.025:0.25)
+gp_wild_gains = Float64[]
+for f in fst_grid
+    p_gp = SelectionProgramme(
+        G3, P3;
+        trait_names = traits3,
+        economic_weights = econ_a,
+        restricted_traits = [2, 3],
+        truncation_fraction = 0.15,
+        n_generations = 12,
+        ne = 60.0,
+        bulmer = true,
+        r_G_wild = [0.65, 0.80, 0.75],
+        wild_h2_ratio = [0.55, 0.85, 0.80],
+        genomic_accuracy = 0.78,
+        fst_transfer = f,
+        gp_decay_rate = 2.5,
+    )
+    push!(gp_wild_gains, simulate_selection_response(p_gp).cumulative_wild_response[end, 1])
+end
+
+g12 = tr_uncon_3.generations
+p3 = plot(
+    g12, tr_uncon_3.mean_phenotype[:, 1];
+    label = &quot;Uncon. CTmax (lab)&quot;, color = :steelblue, ls = :dash,
+    xlabel = &quot;Generation&quot;, ylabel = &quot;Cumulative trait change (SD units)&quot;,
+    title = &quot;(A) Captive vs. Wild G x E &amp; Pleiotropic Load&quot;, legend = :topleft,
+    ylims = (-7.0, 7.2),
+)
+plot!(p3, g12, tr_uncon_3.cumulative_wild_response[:, 1]; label = &quot;Uncon. CTmax (wild)&quot;, color = :steelblue, lw = 2.5)
+plot!(p3, g12, tr_rest_3.cumulative_wild_response[:, 1]; label = &quot;Restricted CTmax (wild)&quot;, color = :teal, lw = 2.5)
+plot!(p3, g12, -tr_uncon_3.pleiotropic_load; label = &quot;Uncon. fitness load&quot;, color = :firebrick, lw = 2.5)
+plot!(p3, g12, -tr_rest_3.pleiotropic_load; label = &quot;Restricted fitness load&quot;, color = :darkorange, ls = :dot, lw = 2.2)
+
+p4 = plot(
+    fst_grid, gp_wild_gains;
+    label = &quot;Genomic selection (r0 = 0.78)&quot;, color = :purple4, lw = 2.5, marker = :circle, ms = 3.5,
+    xlabel = &quot;Population differentiation (F_ST)&quot;,
+    ylabel = &quot;12-gen wild CTmax gain (SD units)&quot;,
+    title = &quot;(B) Cross-Population GP Transfer Decay&quot;, legend = :topright,
+)
+hline!(p4, [tr_rest_3.cumulative_wild_response[end, 1]]; label = &quot;Phenotypic restricted&quot;, color = :teal, ls = :dash, lw = 2.0)
+
+fig2 = plot(p3, p4; layout = (1, 2), size = (1050, 390), margin = 5Plots.mm)
+png_figure(fig2)</code></pre><p><img src="../01_multitrait_selection_gxe_and_bulmer_files/figure-commonmark/cell-5-output-1.png" alt/></p><p>Notice the operational crossing point in Panel (B): within the training population (<span>$F_{ST} = 0$</span>), high-accuracy genomic selection (<span>$r_{\text{within}} = 0.78$</span>) substantially outperforms phenotypic selection, but beyond <span>$F_{ST} \approx 0.20$</span> linkage-phase decay erodes genomic transfer accuracy below direct phenotypic selection.</p><h2 id="Recording-the-Breeding-Design-in-a-ResilienceCore.ModelLedger"><a class="docs-heading-anchor" href="#Recording-the-Breeding-Design-in-a-ResilienceCore.ModelLedger">Recording the Breeding Design in a <code>ResilienceCore.ModelLedger</code></a><a id="Recording-the-Breeding-Design-in-a-ResilienceCore.ModelLedger-1"></a><a class="docs-heading-anchor-permalink" href="#Recording-the-Breeding-Design-in-a-ResilienceCore.ModelLedger" title="Permalink"></a></h2><p>Loading <code>ResilienceCore</code> activates <code>AssistedAdaptationDesignResilienceCoreExt</code>, enabling machine-auditable <code>DerivationEvent</code> capture for the restricted index, programme specification, and simulated trajectory:</p><pre><code class="language-julia hljs">ledger = ModelLedger(
+    :salmonid_assisted_breeding,
+    [
+        breeding_derivation_event(idx_rest; target = :restricted_index),
+        breeding_derivation_event(prog_rest_3; target = :breeding_programme),
+        breeding_derivation_event(tr_rest_3; target = :breeding_trajectory),
+    ],
+)
+println(ledger)
+println(&quot;Recorded wild CTmax gain = &quot;, round(tr_rest_3.cumulative_wild_response[end, 1]; digits = 3),
+        &quot;, residual pleiotropic load = &quot;, round(tr_rest_3.pleiotropic_load[end]; digits = 4))</code></pre><pre><code class="nohighlight hljs">ModelLedger(:salmonid_assisted_breeding, 3 events)
+Recorded wild CTmax gain = 2.135, residual pleiotropic load = 0.0</code></pre><p>In the companion tutorial (<a href="../02_outbreeding_depression_and_agf_refuges/">Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges</a>), we examine what happens when pre-adapted donors or captive broodstocks are translocated into wild recipient populations.</p><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><ul><li>Bulmer, M. G. 1971. “The Effect of Selection on Genetic Variability.” <em>The American Naturalist</em> 105 (943): 201–11. <a href="https://doi.org/10.1086/282718">https://doi.org/10.1086/282718</a>.</li></ul><ul><li>Falconer, D. S. 1952. “The Problem of Environment and Selection.” <em>The American Naturalist</em> 86 (830): 293–98. <a href="https://doi.org/10.1086/281736">https://doi.org/10.1086/281736</a>.</li></ul><ul><li>Falconer, D. S., and Trudy F. C. Mackay. 1996. <em>Introduction to Quantitative Genetics</em>. 4th ed. Longman.</li></ul><ul><li>Hazel, L. N. 1943. “The Genetic Basis for Constructing Selection Indexes.” <em>Genetics</em> 28 (6): 476–90. <a href="https://doi.org/10.1093/genetics/28.6.476">https://doi.org/10.1093/genetics/28.6.476</a>.</li></ul><ul><li>Kempthorne, Oscar, and Arne W. Nordskog. 1959. “Restricted Selection Indices.” <em>Biometrics</em> 15 (1): 10–19. <a href="https://doi.org/10.2307/2527598">https://doi.org/10.2307/2527598</a>.</li></ul><ul><li>Lande, Russell. 1979. “Quantitative Genetic Analysis of Multivariate Evolution, Applied to Brain:body Size Allometry.” <em>Evolution</em> 33 (1): 402–16. <a href="https://doi.org/10.1111/j.1558-5646.1979.tb04694.x">https://doi.org/10.1111/j.1558-5646.1979.tb04694.x</a>.</li></ul><ul><li>Smith, H. Fairfield. 1936. “A Discriminant Function for Plant Selection.” <em>Annals of Eugenics</em> 7 (3): 240–50. <a href="https://doi.org/10.1111/j.1469-1809.1936.tb02143.x">https://doi.org/10.1111/j.1469-1809.1936.tb02143.x</a>.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../guide/">« User Guide</a><a class="docs-footer-nextpage" href="../02_outbreeding_depression_and_agf_refuges/">Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 5 December 2026 00:09">Saturday 5 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

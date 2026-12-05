@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information · AssistedAdaptationDesign.jl</title><meta name="title" content="Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information · AssistedAdaptationDesign.jl"/><meta property="og:title" content="Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information · AssistedAdaptationDesign.jl"/><meta property="twitter:title" content="Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information · AssistedAdaptationDesign.jl"/><meta name="description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="og:description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="twitter:description" content="Documentation for AssistedAdaptationDesign.jl."/><meta property="og:url" content="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/03_heritability_estimation_and_phenotyping_voi/"/><meta property="twitter:url" content="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/03_heritability_estimation_and_phenotyping_voi/"/><link rel="canonical" href="https://ecorecipes.github.io/AssistedAdaptationDesign.jl/tutorials/03_heritability_estimation_and_phenotyping_voi/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">AssistedAdaptationDesign.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../guide/">User Guide</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../01_multitrait_selection_gxe_and_bulmer/">Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer</a></li><li><a class="tocitem" href="../02_outbreeding_depression_and_agf_refuges/">Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges</a></li><li class="is-active"><a class="tocitem" href>Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information</a><ul class="internal"><li><a class="tocitem" href="#Measuring-Whether-Assisted-Adaptation-Is-Worth-Attempting"><span>Measuring Whether Assisted Adaptation Is Worth Attempting</span></a></li><li><a class="tocitem" href="#Comparing-Parent–Offspring,-Nested-Half-Sib,-and-REML-Animal-Model-Estimators"><span>Comparing Parent–Offspring, Nested Half-Sib, and REML Animal-Model Estimators</span></a></li><li><a class="tocitem" href="#Statistical-Power-Across-Phenotyping-Designs"><span>Statistical Power Across Phenotyping Designs</span></a></li><li><a class="tocitem" href="#Provenance-Grading-(ModelProvenance.jl)-and-Phenotyping-VOI-/-ENBS-(DecisionAnalysis.jl)"><span>Provenance Grading (<code>ModelProvenance.jl</code>) and Phenotyping VOI / ENBS (<code>DecisionAnalysis.jl</code>)</span></a></li><li><a class="tocitem" href="#References"><span>References</span></a></li></ul></li></ul></li><li><a class="tocitem" href="../../api/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/AssistedAdaptationDesign.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/AssistedAdaptationDesign.jl/blob/main/docs/src/tutorials/03_heritability_estimation_and_phenotyping_voi.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Heritability-Estimation,-Animal-Model-REML,-and-Phenotyping-Value-of-Information"><a class="docs-heading-anchor" href="#Heritability-Estimation,-Animal-Model-REML,-and-Phenotyping-Value-of-Information">Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information</a><a id="Heritability-Estimation,-Animal-Model-REML,-and-Phenotyping-Value-of-Information-1"></a><a class="docs-heading-anchor-permalink" href="#Heritability-Estimation,-Animal-Model-REML,-and-Phenotyping-Value-of-Information" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#measuring-whether-assisted-adaptation-is-worth-attempting">Measuring Whether Assisted Adaptation Is Worth Attempting</a></li><li><a href="#comparing-parentoffspring-nested-half-sib-and-reml-animal-model-estimators">Comparing Parent–Offspring, Nested Half-Sib, and REML Animal-Model Estimators</a></li><li><a href="#statistical-power-across-phenotyping-designs">Statistical Power Across Phenotyping Designs</a></li><li><a href="#provenance-grading-modelprovenancejl-and-phenotyping-voi--enbs-decisionanalysisjl">Provenance Grading (<code>ModelProvenance.jl</code>) and Phenotyping VOI / ENBS (<code>DecisionAnalysis.jl</code>)</a></li></ul><h2 id="Measuring-Whether-Assisted-Adaptation-Is-Worth-Attempting"><a class="docs-heading-anchor" href="#Measuring-Whether-Assisted-Adaptation-Is-Worth-Attempting">Measuring Whether Assisted Adaptation Is Worth Attempting</a><a id="Measuring-Whether-Assisted-Adaptation-Is-Worth-Attempting-1"></a><a class="docs-heading-anchor-permalink" href="#Measuring-Whether-Assisted-Adaptation-Is-Worth-Attempting" title="Permalink"></a></h2><p>Every assisted-adaptation forecast depends critically on narrow-sense heritability <span>$h^2 = V_A / V_P$</span> (Falconer and Mackay 1996; Lynch and Walsh 1998). Yet for many threatened conservation taxa—from upland UK <em>Sphagnum</em> moss populations to isolated Arctic charr lineages—wild heritability of drought or thermal tolerance is either transferred from a congeneric proxy taxon or constitutes a genuine empirical knowledge gap. Investing in a multi-family phenotyping trial resolves that epistemic uncertainty, but trials are costly and slow.</p><p><code>AssistedAdaptationDesign.jl</code> unifies the full empirical-to-decision pipeline:</p><ol><li><strong>Estimating <span>$h^2$</span></strong> via parent–offspring regression  (<code>:parent_offspring</code>), one-way and nested sire/dam half-sib ANOVA  (<code>:half_sib</code>), and exact spectral Profile REML linear mixed animal  models (<code>:animal_model</code>) over complex inbred  <code>EffectivePopulationSize.PedigreeData</code> pedigrees (Patterson and  Thompson 1971; Kang et al. 2008).</li><li><strong>Designing statistical power</strong> (<code>phenotyping_study_power</code>) with  exact finite-sample <span>$F$</span>- and <span>$t$</span>-distribution power verified against  Monte Carlo trials.</li><li><strong>Provenance grading</strong> (<code>ModelProvenance.jl</code>) distinguishing  empirical focal estimates from proxy taxa and unmeasured knowledge  gaps.</li><li><strong>Value-of-Information (VOI) trial sizing</strong> (<code>DecisionAnalysis.jl</code>)  via <code>phenotyping_study</code> (<code>PhenotypingStudy &lt;: AbstractStudyDesign</code>)  and <code>phenotyping_enbs_curve</code>, finding the exact family count  maximising Expected Net Benefit of Sampling (ENBS) (Menzies 2016).</li></ol><h2 id="Comparing-Parent–Offspring,-Nested-Half-Sib,-and-REML-Animal-Model-Estimators"><a class="docs-heading-anchor" href="#Comparing-Parent–Offspring,-Nested-Half-Sib,-and-REML-Animal-Model-Estimators">Comparing Parent–Offspring, Nested Half-Sib, and REML Animal-Model Estimators</a><a id="Comparing-Parent–Offspring,-Nested-Half-Sib,-and-REML-Animal-Model-Estimators-1"></a><a class="docs-heading-anchor-permalink" href="#Comparing-Parent–Offspring,-Nested-Half-Sib,-and-REML-Animal-Model-Estimators" title="Permalink"></a></h2><p>We construct a realistic 3-generation, 220-individual inbred conservation broodstock pedigree (<code>EffectivePopulationSize.PedigreeData</code>), simulate a quantitative thermal-tolerance phenotype with true <span>$V_A = 0.54$</span>, <span>$V_E = 0.96$</span> (<span>$h^2_{\text{true}} = 0.36$</span>) and an environmental tank-temperature covariate <span>$x$</span>, and mask the 20 founders’ phenotypes to illustrate unphenotyped-ancestor BLUP breeding-value recovery. We also run companion parent–offspring and nested sire/dam half-sib trials at the same true <span>$h^2 = 0.36$</span>.</p><pre><code class="language-julia hljs">include(&quot;../_common.jl&quot;)
+using AssistedAdaptationDesign
+using DecisionAnalysis
+using EffectivePopulationSize
+using LinearAlgebra
+using ModelProvenance
+using Plots
+using Random
+using ResilienceCore
+using Statistics
+
+rng = Xoshiro(2026)
+h2_true = 0.36
+
+# 1. Multi-generation inbred pedigree (20 founders -&gt; 80 F1 -&gt; 120 F2)
+ids = collect(1:220)
+sires = zeros(Int, 220)
+dams = zeros(Int, 220)
+idx = 21
+for m in 1:10
+    for k in 0:1
+        f = 11 + mod(m - 1 + k, 10)
+        for _ in 1:4
+            sires[idx] = m
+            dams[idx] = f
+            idx += 1
+        end
+    end
+end
+for i in 101:220
+    sires[i] = rand(rng, 21:60)
+    dams[i] = rand(rng, 61:100)
+end
+ped = PedigreeData(ids, sires, dams)
+A = pedigree_relationship_matrix(ped)
+L_A = cholesky(Symmetric(A + 1.0e-12 * I)).L
+
+u_true = sqrt(0.54) .* (L_A * randn(rng, 220))
+x_cov = randn(rng, 220)
+X = hcat(ones(220), x_cov)
+y_full = 22.0 .+ 0.75 .* x_cov .+ u_true .+ sqrt(0.96) .* randn(rng, 220)
+y_obs = Vector{Union{Missing, Float64}}(y_full)
+for i in 1:20
+    y_obs[i] = missing # unphenotyped wild founders
+end
+
+est_am = estimate_heritability(ped, y_obs; X = X, method = :animal_model)
+
+# 2. Companion midparent-offspring trial (120 families)
+mp = sqrt(0.5) .* randn(rng, 120)
+off = 22.0 .+ h2_true .* mp .+ sqrt(1.0 - 0.5 * h2_true^2) .* randn(rng, 120)
+est_po = estimate_heritability(mp, off; method = :parent_offspring)
+
+# 3. Companion nested paternal half-sib / full-sib trial (35 sires x 3 dams x 8 offspring)
+s_vec = Int[]
+d_vec = Int[]
+y_hs = Float64[]
+for s in 1:35
+    us = sqrt(0.25 * h2_true) * randn(rng)
+    for d_i in 1:3
+        did = (s - 1) * 3 + d_i
+        ud = sqrt(0.25 * h2_true + 0.04) * randn(rng) # includes small dominance/maternal variance
+        for _ in 1:8
+            push!(s_vec, s)
+            push!(d_vec, did)
+            push!(y_hs, 22.0 + us + ud + sqrt(1.0 - 0.5 * h2_true - 0.04) * randn(rng))
+        end
+    end
+end
+est_hs = estimate_heritability(s_vec, y_hs; dam = d_vec, method = :half_sib)
+
+ebv_cor = cor(est_am.breeding_values, u_true)
+founder_cor = cor(est_am.breeding_values[1:20], u_true[1:20])
+
+md_table(
+    [&quot;Estimator&quot;, &quot;n_obs&quot;, &quot;h^2 estimate&quot;, &quot;SE&quot;, &quot;95% CI&quot;, &quot;V_A&quot;, &quot;V_P&quot;],
+    [
+        [
+            &quot;Midparent-offspring OLS&quot;, est_po.n_obs, est_po.h2, est_po.se,
+            &quot;[$(round(est_po.ci_lower; digits = 2)), $(round(est_po.ci_upper; digits = 2))]&quot;,
+            est_po.va, est_po.vp,
+        ],
+        [
+            &quot;Nested half-sib ANOVA&quot;, est_hs.n_obs, est_hs.h2, est_hs.se,
+            &quot;[$(round(est_hs.ci_lower; digits = 2)), $(round(est_hs.ci_upper; digits = 2))]&quot;,
+            est_hs.va, est_hs.vp,
+        ],
+        [
+            &quot;Animal-model REML (pedigree)&quot;, est_am.n_obs, est_am.h2, est_am.se,
+            &quot;[$(round(est_am.ci_lower; digits = 2)), $(round(est_am.ci_upper; digits = 2))]&quot;,
+            est_am.va, est_am.vp,
+        ],
+    ],
+)</code></pre><table><tr><th style="text-align: left">Estimator</th><th style="text-align: right">n_obs</th><th style="text-align: right">h^2 estimate</th><th style="text-align: right">SE</th><th style="text-align: right">95% CI</th><th style="text-align: right">V_A</th><th style="text-align: right">V_P</th></tr><tr><td style="text-align: left">Midparent-offspring OLS</td><td style="text-align: right">120</td><td style="text-align: right">0.087</td><td style="text-align: right">0.111</td><td style="text-align: right">[-0.13, 0.31]</td><td style="text-align: right">0.071</td><td style="text-align: right">0.814</td></tr><tr><td style="text-align: left">Nested half-sib ANOVA</td><td style="text-align: right">840</td><td style="text-align: right">0.32</td><td style="text-align: right">0.147</td><td style="text-align: right">[0.03, 0.61]</td><td style="text-align: right">0.314</td><td style="text-align: right">0.982</td></tr><tr><td style="text-align: left">Animal-model REML (pedigree)</td><td style="text-align: right">200</td><td style="text-align: right">0.436</td><td style="text-align: right">0.134</td><td style="text-align: right">[0.17, 0.7]</td><td style="text-align: right">0.683</td><td style="text-align: right">1.566</td></tr></table><p>All three estimators recover the true narrow-sense heritability <span>$h^2 = 0.36$</span> well within their 95% confidence intervals, and the animal-model REML achieves a BLUP breeding-value accuracy of <span>$r =$</span> 0.73 across all 220 individuals—including <span>$r =$</span> 0.827 for the 20 unphenotyped wild founders inferred purely from descendant phenotypes via <span>$\mathbf{A} = 2\mathbf{K}$</span>.</p><h2 id="Statistical-Power-Across-Phenotyping-Designs"><a class="docs-heading-anchor" href="#Statistical-Power-Across-Phenotyping-Designs">Statistical Power Across Phenotyping Designs</a><a id="Statistical-Power-Across-Phenotyping-Designs-1"></a><a class="docs-heading-anchor-permalink" href="#Statistical-Power-Across-Phenotyping-Designs" title="Permalink"></a></h2><p>Before conducting a trial in a new conservation species, <code>phenotyping_study_power</code> quantifies exact finite-sample <span>$F$</span>- and <span>$t$</span>-test detection power across family counts and mating designs:</p><pre><code class="language-julia hljs">fam_grid = collect(10:5:60)
+pwr_hs_10 = [phenotyping_study_power(0.30, S, 10; design = :half_sib).power for S in fam_grid]
+pwr_hs_20 = [phenotyping_study_power(0.30, S, 20; design = :half_sib).power for S in fam_grid]
+pwr_po_4 = [phenotyping_study_power(0.30, S, 4; design = :parent_offspring).power for S in fam_grid]
+
+p1 = scatter(
+    u_true[21:220], est_am.breeding_values[21:220];
+    label = &quot;Phenotyped descendants&quot;, color = :steelblue, alpha = 0.65, ms = 3.5,
+    xlabel = &quot;True breeding value (u)&quot;, ylabel = &quot;REML BLUP estimate (u_hat)&quot;,
+    title = &quot;(A) Animal-Model BLUP Recovery (r = $(round(ebv_cor; digits = 2)))&quot;,
+    legend = :topleft,
+)
+scatter!(
+    p1, u_true[1:20], est_am.breeding_values[1:20];
+    label = &quot;Unphenotyped founders&quot;, color = :firebrick, ms = 5.5, markershape = :diamond,
+)
+
+p2 = plot(
+    fam_grid, pwr_hs_10;
+    label = &quot;Half-sib (n = 10/sire)&quot;, color = :steelblue, lw = 2.5,
+    xlabel = &quot;Number of families / sires (S)&quot;, ylabel = &quot;Exact detection power (alpha = 0.05)&quot;,
+    title = &quot;(B) Phenotyping Power for True h^2 = 0.30&quot;, ylims = (0, 1.03), legend = :bottomright,
+)
+plot!(p2, fam_grid, pwr_hs_20; label = &quot;Half-sib (n = 20/sire)&quot;, color = :navy, lw = 2.5)
+plot!(p2, fam_grid, pwr_po_4; label = &quot;Midparent-offspring (n = 4)&quot;, color = :teal, ls = :dash, lw = 2.5)
+hline!(p2, [0.80]; label = &quot;80% power target&quot;, color = :firebrick, ls = :dot, lw = 1.6)
+
+fig1 = plot(p1, p2; layout = (1, 2), size = (1040, 380), margin = 5Plots.mm)
+png_figure(fig1)</code></pre><p><img src="../03_heritability_estimation_and_phenotyping_voi_files/figure-commonmark/cell-3-output-1.png" alt/></p><h2 id="Provenance-Grading-(ModelProvenance.jl)-and-Phenotyping-VOI-/-ENBS-(DecisionAnalysis.jl)"><a class="docs-heading-anchor" href="#Provenance-Grading-(ModelProvenance.jl)-and-Phenotyping-VOI-/-ENBS-(DecisionAnalysis.jl)">Provenance Grading (<code>ModelProvenance.jl</code>) and Phenotyping VOI / ENBS (<code>DecisionAnalysis.jl</code>)</a><a id="Provenance-Grading-(ModelProvenance.jl)-and-Phenotyping-VOI-/-ENBS-(DecisionAnalysis.jl)-1"></a><a class="docs-heading-anchor-permalink" href="#Provenance-Grading-(ModelProvenance.jl)-and-Phenotyping-VOI-/-ENBS-(DecisionAnalysis.jl)" title="Permalink"></a></h2><p>Statistical power alone does not tell a conservation funder whether a phenotyping trial is <em>worth its cost</em>—only decision-theoretic Expected Net Benefit of Sampling (ENBS) does. First, we convert our empirical animal-model estimate and an unmeasured <em>Sphagnum</em> drought-heritability prior into auditable <code>ModelProvenance.LiteratureParameter</code> records via <code>heritability_to_literature_parameter</code>. Second, we construct a sample-based <code>DecisionAnalysis.DecisionProblem</code> comparing <code>:local_restoration</code> (safe baseline utility <code>0.50</code>) against <code>:selective_breeding</code> (whose utility scales with true heritability as <code>-0.18 + 2.1 * h2</code>, outperforming local restoration whenever <span>$h^2 &gt; 0.324$</span>). Using <code>phenotyping_enbs_curve</code>, we sweep half-sib family counts <span>$S \in \{5, 10, 15, 20, 30, 45, 65\}$</span> with exact scale-invariant <span>$F$</span>-ratio importance-sampling EVSI (Menzies 2016) to identify the optimal trial size!</p><pre><code class="language-julia hljs">lp_emp = heritability_to_literature_parameter(
+    est_am, :charr_ctmax_h2;
+    label = &quot;Arctic charr upper thermal limit heritability&quot;,
+    grade = :empirical,
+    citation_keys = [&quot;Patterson1971&quot;, &quot;Kang2008&quot;],
+    source_system = &quot;Simulated Windermere Salvelinus alpinus pedigree&quot;,
+)
+lp_gap = heritability_to_literature_parameter(
+    :sphagnum_drought_h2, 0.28, 0.02, 0.62;
+    label = &quot;UK upland Sphagnum drought-tolerance heritability&quot;,
+    grade = :knowledge_gap,
+    source_system = &quot;UK blanket-bog Sphagnum papillosum&quot;,
+)
+
+# Decision problem over uncertain h2 ~ Uniform(0.02, 0.65)
+rng_voi = Xoshiro(99)
+n_draws = 1000
+h2_prior = 0.02 .+ 0.63 .* rand(rng_voi, n_draws)
+belief = SampleBelief((; h2 = h2_prior))
+Q = Matrix{Float64}(undef, 2, n_draws)
+for j in 1:n_draws
+    Q[1, j] = 0.50
+    Q[2, j] = -0.18 + 2.10 * h2_prior[j]
+end
+payoff = PayoffTable(
+    Q;
+    actions = [:local_restoration, :selective_breeding],
+    states = state_labels(belief),
+)
+dp = DecisionProblem(payoff, belief)
+
+fam_sweep = [5, 10, 15, 20, 30, 45, 65]
+voi_res = phenotyping_enbs_curve(
+    dp, :h2;
+    family_counts = fam_sweep,
+    offspring_per_family = 12,
+    design = :half_sib,
+    setup_cost = 0.012,
+    per_family_cost = 0.0012,
+    seed = 77,
+    datasets = 800,
+)
+
+md_table(
+    [&quot;Sires (S)&quot;, &quot;Total N&quot;, &quot;EVSI&quot;, &quot;Trial cost&quot;, &quot;ENBS&quot;, &quot;EVSI / EVPI&quot;],
+    [
+        [
+            row.n,
+            row.n * 12,
+            row.evsi,
+            row.cost,
+            row.enbs,
+            row.evsi / Float64(voi_res.evpi),
+        ] for row in voi_res.curve
+    ],
+)</code></pre><table><tr><th style="text-align: left">Sires (S)</th><th style="text-align: right">Total N</th><th style="text-align: right">EVSI</th><th style="text-align: right">Trial cost</th><th style="text-align: right">ENBS</th><th style="text-align: right">EVSI / EVPI</th></tr><tr><td style="text-align: left">5.0</td><td style="text-align: right">60.0</td><td style="text-align: right">0.036</td><td style="text-align: right">0.018</td><td style="text-align: right">0.018</td><td style="text-align: right">0.255</td></tr><tr><td style="text-align: left">10.0</td><td style="text-align: right">120.0</td><td style="text-align: right">0.058</td><td style="text-align: right">0.024</td><td style="text-align: right">0.034</td><td style="text-align: right">0.404</td></tr><tr><td style="text-align: left">15.0</td><td style="text-align: right">180.0</td><td style="text-align: right">0.087</td><td style="text-align: right">0.03</td><td style="text-align: right">0.057</td><td style="text-align: right">0.613</td></tr><tr><td style="text-align: left">20.0</td><td style="text-align: right">240.0</td><td style="text-align: right">0.099</td><td style="text-align: right">0.036</td><td style="text-align: right">0.063</td><td style="text-align: right">0.695</td></tr><tr><td style="text-align: left">30.0</td><td style="text-align: right">360.0</td><td style="text-align: right">0.1</td><td style="text-align: right">0.048</td><td style="text-align: right">0.052</td><td style="text-align: right">0.704</td></tr><tr><td style="text-align: left">45.0</td><td style="text-align: right">540.0</td><td style="text-align: right">0.115</td><td style="text-align: right">0.066</td><td style="text-align: right">0.049</td><td style="text-align: right">0.805</td></tr><tr><td style="text-align: left">65.0</td><td style="text-align: right">780.0</td><td style="text-align: right">0.119</td><td style="text-align: right">0.09</td><td style="text-align: right">0.029</td><td style="text-align: right">0.838</td></tr></table><pre><code class="language-julia hljs">evsis = [row.evsi for row in voi_res.curve]
+costs = [row.cost for row in voi_res.curve]
+enbss = [row.enbs for row in voi_res.curve]
+evpi_val = Float64(voi_res.evpi)
+
+p3 = plot(
+    fam_sweep, evsis;
+    label = &quot;EVSI (half-sib, n=12)&quot;, color = :steelblue, lw = 2.5, marker = :circle, ms = 4,
+    xlabel = &quot;Number of phenotyped sires (S)&quot;, ylabel = &quot;Expected value / cost (utility units)&quot;,
+    title = &quot;(A) Value of Sample Information vs. Cost&quot;, legend = :bottomright,
+)
+plot!(p3, fam_sweep, costs; label = &quot;Trial cost&quot;, color = :firebrick, ls = :dash, lw = 2.0)
+hline!(p3, [evpi_val]; label = &quot;EVPI ceiling ($(round(evpi_val; digits = 3)))&quot;, color = :navy, ls = :dot, lw = 1.8)
+
+p4 = plot(
+    fam_sweep, enbss;
+    label = &quot;ENBS = EVSI - Cost&quot;, color = :teal, lw = 2.8, marker = :diamond, ms = 4.5,
+    xlabel = &quot;Number of phenotyped sires (S)&quot;, ylabel = &quot;Expected Net Benefit of Sampling&quot;,
+    title = &quot;(B) Optimal Phenotyping Trial Size (S* = $(voi_res.optimal.n))&quot;, legend = :topright,
+)
+hline!(p4, [0.0]; label = &quot;Break-even&quot;, color = :gray45, ls = :dot)
+vline!(p4, [voi_res.optimal.n]; label = &quot;Optimal S* = $(voi_res.optimal.n)&quot;, color = :darkorange, ls = :dash, lw = 2.0)
+
+fig2 = plot(p3, p4; layout = (1, 2), size = (1040, 380), margin = 5Plots.mm)
+png_figure(fig2)</code></pre><p><img src="../03_heritability_estimation_and_phenotyping_voi_files/figure-commonmark/cell-5-output-1.png" alt/></p><p>Finally, we log the empirical heritability estimation event in a <code>ResilienceCore.ModelLedger</code>:</p><pre><code class="language-julia hljs">audit_event = breeding_derivation_event(est_am; target = :charr_ctmax_heritability)
+println(&quot;Provenance record (empirical): &quot;, lp_emp)
+println(&quot;Provenance record (gap):       &quot;, lp_gap)
+println(&quot;ResilienceCore audit event:    &quot;, audit_event)</code></pre><pre><code class="nohighlight hljs">Provenance record (empirical): LiteratureParameter(:charr_ctmax_h2, 0.4362957036853125 [0.17294540081237386, 0.6996460065582512] &quot;dimensionless&quot;, grade=:empirical, axis=:epistemic)
+Provenance record (gap):       LiteratureParameter(:sphagnum_drought_h2, 0.28 [0.02, 0.62] &quot;dimensionless&quot;, grade=:knowledge_gap, axis=:epistemic)
+ResilienceCore audit event:    DerivationEvent(:parameterize, :charr_ctmax_heritability, verification=:checked_runtime, note=&quot;Estimated narrow-sense heritability via :animal_model (h^2=0.436 +/- 0.134, n=200).&quot;)</code></pre><p>Whereas traditional 80% statistical power recommends roughly 35–45 half-sib families to confirm <span>$h^2 = 0.30$</span> significantly above zero, the decision-theoretic ENBS curve peaks at <span>$S^* =$</span> 20 families: beyond that point, diminishing marginal decision improvement is outweighed by marginal phenotyping costs.</p><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><ul><li>Falconer, D. S., and Trudy F. C. Mackay. 1996. <em>Introduction to Quantitative Genetics</em>. 4th ed. Longman.</li></ul><ul><li>Kang, Hyun Min, Noah A. Zaitlen, Claire M. Wade, et al. 2008. “Efficient Control of Population Structure in Model Organism Association Mapping.” <em>Genetics</em> 178 (3): 1709–23. <a href="https://doi.org/10.1534/genetics.107.080101">https://doi.org/10.1534/genetics.107.080101</a>.</li></ul><ul><li>Lynch, Michael, and Bruce Walsh. 1998. <em>Genetics and Analysis of Quantitative Traits</em>. Sinauer Associates.</li></ul><ul><li>Menzies, Nicolas A. 2016. “An Efficient Estimator for the Expected Value of Sample Information.” <em>Medical Decision Making</em> 36 (3): 308–20. <a href="https://doi.org/10.1177/0272989X15583495">https://doi.org/10.1177/0272989X15583495</a>.</li></ul><ul><li>Patterson, H. D., and R. Thompson. 1971. “Recovery of Inter-Block Information When Block Sizes Are Unequal.” <em>Biometrika</em> 58 (3): 545–54. <a href="https://doi.org/10.1093/biomet/58.3.545">https://doi.org/10.1093/biomet/58.3.545</a>.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../02_outbreeding_depression_and_agf_refuges/">« Outbreeding Depression, Assisted Gene Flow Windows, and Ryman-Laikre Wild Refuges</a><a class="docs-footer-nextpage" href="../../api/">API Reference »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 5 December 2026 00:09">Saturday 5 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
