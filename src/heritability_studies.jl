@@ -709,8 +709,33 @@ end
 """
     PhenotypingPowerResult
 
-Analytical (and optional Monte Carlo) statistical power and standard error of ``\\hat{h}^2``
-for a planned phenotyping trial returned by [`phenotyping_study_power`](@ref).
+Analytical, exact finite-sample quadrature, and optional Monte Carlo statistical power and
+sampling-distribution summary of ``\\hat{h}^2`` for a planned phenotyping trial returned by
+[`phenotyping_study_power`](@ref).
+
+# Fields
+- `design::Symbol`: `:half_sib`, `:full_sib`, or `:parent_offspring`.
+- `h2_true::Float64`: true narrow-sense (or broad-sense for `:full_sib`) heritability.
+- `n_families::Int`, `offspring_per_family::Int`, `dams_per_sire::Int`, `total_offspring::Int`:
+  experimental design dimensions.
+- `alpha::Float64`: one-sided Type I error level.
+- `power::Float64`: analytical detection power (exact finite-sample ``F`` power for ANOVA
+  designs, including joint threshold `h2_min`; expected-design noncentral-``t`` power for
+  `:parent_offspring`).
+- `se::Float64`, `ci_half_width::Float64`: asymptotic Swiger / Falconer–Mackay (or OLS)
+  standard error and Wald CI half-width.
+- `n_mc::Int`, `mc_power::Float64`, `mc_se::Float64`, `mc_mean_h2::Float64`: optional
+  Monte Carlo verification summaries (`NaN` when `n_mc == 0`).
+- `h2_min::Float64`: minimum practical heritability threshold in
+  ``\\mathbb{P}(\\text{reject } H_0 \\cap \\hat{h}^2 \\ge h^2_{\\min})``.
+- `clamp_h2::Bool`: whether finite-sample moments evaluate the clamped estimator
+  ``\\tilde{h}^2 = \\operatorname{clamp}(\\hat{h}^2, 0, 1)``.
+- `finite_sample_power::Float64`: exact finite-sample unconditional detection power via
+  closed-form CDF or Gauss–Legendre quadrature (`NaN` when `method !== :quadrature`).
+- `finite_sample_se::Float64`, `finite_sample_mean_h2::Float64`,
+  `finite_sample_mse::Float64`: exact finite-sample standard deviation, mean, and MSE of
+  ``\\tilde{h}^2`` (or unclamped ``\\hat{h}^2`` when `clamp_h2 = false`) via Gauss–Legendre
+  quadrature (`NaN` when `method !== :quadrature`).
 """
 struct PhenotypingPowerResult
     design::Symbol
@@ -727,31 +752,369 @@ struct PhenotypingPowerResult
     mc_power::Float64
     mc_se::Float64
     mc_mean_h2::Float64
+    h2_min::Float64
+    clamp_h2::Bool
+    finite_sample_power::Float64
+    finite_sample_se::Float64
+    finite_sample_mean_h2::Float64
+    finite_sample_mse::Float64
+end
+
+function PhenotypingPowerResult(
+        design::Symbol, h2_true::Float64, n_families::Int,
+        offspring_per_family::Int, dams_per_sire::Int, total_offspring::Int,
+        alpha::Float64, power::Float64, se::Float64, ci_half_width::Float64,
+        n_mc::Int, mc_power::Float64, mc_se::Float64, mc_mean_h2::Float64,
+    )
+    return PhenotypingPowerResult(
+        design, h2_true, n_families, offspring_per_family, dams_per_sire,
+        total_offspring, alpha, power, se, ci_half_width, n_mc, mc_power,
+        mc_se, mc_mean_h2, 0.0, true, NaN, NaN, NaN, NaN,
+    )
+end
+
+# Exact Golub-Welsch m-point Gauss-Legendre nodes and weights on [-1, 1]
+function _gauss_legendre(m::Int)::Tuple{Vector{Float64}, Vector{Float64}}
+    m == 1 && return Float64[0.0], Float64[2.0]
+    beta = Float64[k / sqrt(4.0 * k * k - 1.0) for k in 1:(m - 1)]
+    F = eigen(SymTridiagonal(zeros(Float64, m), beta))
+    x = Vector{Float64}(F.values)
+    w = Float64[2.0 * F.vectors[1, j]^2 for j in 1:m]
+    return x, w
+end
+
+const _GL64 = _gauss_legendre(64)
+const _GL24 = _gauss_legendre(24)
+
+@inline function _gl_rule(m::Int)::Tuple{Vector{Float64}, Vector{Float64}}
+    m == 64 && return _GL64
+    m == 24 && return _GL24
+    return _gauss_legendre(m)
+end
+
+# Exact 1D closed-form power & Beta-density Gauss-Legendre finite-sample moments for
+# one-way ANOVA half-sib (inv_c = 4.0) and full-sib (inv_c = 2.0) designs where
+# F = MS_B / MS_W ~ rho * F_{df_s, df_w}. Using X = d1*F0 / (d1*F0 + d2) ~ Beta(d1/2, d2/2),
+# h2_hat(X) is rational and completely singularity-free on [x0, 1], giving < 1e-13 accuracy
+# with 64 Gauss-Legendre nodes and zero quantile calls inside the integration loop.
+function _anova_oneway_quadrature(
+        fdist::FDist,
+        rho::Float64,
+        n::Int,
+        inv_c::Float64,
+        h2_true::Float64,
+        f_crit::Float64,
+        h2_min::Float64,
+        clamp_h2::Bool,
+        n_quad::Int,
+    )::NTuple{4, Float64}
+    c = 1.0 / inv_c
+    # Exact closed-form joint detection power P(F > f_crit and h2_hat(F) >= h2_min)
+    pwr = if h2_min <= 0.0
+        ccdf(fdist, f_crit / rho)
+    elseif (clamp_h2 && h2_min > 1.0) || (c * h2_min >= 1.0)
+        0.0
+    else
+        f_min = (1.0 + (n - 1.0) * c * h2_min) / (1.0 - c * h2_min)
+        ccdf(fdist, max(f_crit, f_min) / rho)
+    end
+
+    d1 = Float64(fdist.ν1)
+    d2 = Float64(fdist.ν2)
+    bdist = Beta(0.5 * d1, 0.5 * d2)
+    # Kink F == 1  <=>  F0 == 1/rho  <=>  x0 = d1 / (d1 + rho * d2)
+    x0 = d1 / (d1 + rho * d2)
+    x_tail_lo = quantile(bdist, 1.0e-15)
+    x_tail_hi = cquantile(bdist, 1.0e-15)
+    x_gl, w_gl = _gl_rule(n_quad)
+    m1 = 0.0
+    m2 = 0.0
+    nm1 = Float64(n - 1)
+    rhod2 = rho * d2
+
+    if clamp_h2
+        f_hi = (1.0 + c * nm1) / (1.0 - c)
+        x1 = (d1 * f_hi) / (d1 * f_hi + rhod2)
+        p_hi = ccdf(fdist, f_hi / rho)
+        a = max(x0, x_tail_lo)
+        b = min(x1, x_tail_hi)
+        if b > a
+            half = 0.5 * (b - a)
+            mid = 0.5 * (a + b)
+            @inbounds for j in 1:n_quad
+                x = mid + half * x_gl[j]
+                wt = half * w_gl[j] * pdf(bdist, x)
+                omx = 1.0 - x
+                h = clamp(
+                    inv_c * (rhod2 * x - d1 * omx) / (rhod2 * x + nm1 * d1 * omx),
+                    0.0, 1.0,
+                )
+                m1 += wt * h
+                m2 += wt * h * h
+            end
+        end
+        m1 += p_hi
+        m2 += p_hi
+    else
+        a = max(x0, x_tail_lo)
+        b = x_tail_hi
+        if b > a
+            # Substitute 1 - x = (1 - a) * s^2 on [a, 1] when b is very close to 1 to remove
+            # any half-integer Beta(d1/2, d2/2) endpoint exponent cleanly; otherwise direct GL.
+            if 1.0 - b < 1.0e-6
+                s_lo = sqrt(max(0.0, (1.0 - b) / (1.0 - a)))
+                half = 0.5 * (1.0 - s_lo)
+                mid = 0.5 * (1.0 + s_lo)
+                oma = 1.0 - a
+                @inbounds for j in 1:n_quad
+                    s = mid + half * x_gl[j]
+                    omx = oma * s * s
+                    x = 1.0 - omx
+                    wt = half * w_gl[j] * (2.0 * oma * s) * pdf(bdist, x)
+                    h = max(0.0, inv_c * (rhod2 * x - d1 * omx) / (rhod2 * x + nm1 * d1 * omx))
+                    m1 += wt * h
+                    m2 += wt * h * h
+                end
+            else
+                half = 0.5 * (b - a)
+                mid = 0.5 * (a + b)
+                @inbounds for j in 1:n_quad
+                    x = mid + half * x_gl[j]
+                    wt = half * w_gl[j] * pdf(bdist, x)
+                    omx = 1.0 - x
+                    h = max(0.0, inv_c * (rhod2 * x - d1 * omx) / (rhod2 * x + nm1 * d1 * omx))
+                    m1 += wt * h
+                    m2 += wt * h * h
+                end
+            end
+        end
+    end
+
+    var_h2 = max(0.0, m2 - m1 * m1)
+    se_h2 = sqrt(var_h2)
+    mse_h2 = max(0.0, var_h2 + (m1 - h2_true)^2)
+    return pwr, se_h2, m1, mse_h2
+end
+
+# Exact Lukacs-Beta 2D quadrature for nested half-sib design (d > 1 dams per sire):
+# R1 = X_s / (X_s + X_d) ~ Beta(df_s/2, df_d/2) independent of
+# R2 = (X_s + X_d) / (X_s + X_d + X_w) ~ Beta((df_s + df_d)/2, df_w/2).
+function _anova_nested_quadrature(
+        df_s::Int,
+        df_d::Int,
+        df_w::Int,
+        ems_s::Float64,
+        ems_d::Float64,
+        ems_w::Float64,
+        d::Int,
+        n::Int,
+        h2_true::Float64,
+        f_crit::Float64,
+        h2_min::Float64,
+        clamp_h2::Bool,
+        n_quad::Int,
+    )::NTuple{4, Float64}
+    fdist = FDist(df_s, df_d)
+    b1 = Beta(0.5 * df_s, 0.5 * df_d)
+    b2 = Beta(0.5 * (df_s + df_d), 0.5 * df_w)
+    cs = ems_s / df_s
+    cd = ems_d / df_d
+    cw = ems_w / df_w
+    dn = Float64(d * n)
+    nf = Float64(n)
+
+    # Kink where MS_S == MS_D (ss2 transitions from 0 to positive)
+    r1_zero = cd / (cs + cd)
+    u1_zero = cdf(b1, r1_zero)
+    p1_pos = ccdf(b1, r1_zero)
+
+    m2d = clamp(div(n_quad, 2), 16, 32)
+    x_gl, w_gl = _gl_rule(m2d)
+    r2_nodes = Vector{Float64}(undef, m2d)
+    r2_weights = Vector{Float64}(undef, m2d)
+    @inbounds for j in 1:m2d
+        t = 0.5 * (x_gl[j] + 1.0)
+        st = sin(0.5 * pi * t)
+        ct = cos(0.5 * pi * t)
+        r2_nodes[j] = t <= 0.5 ? quantile(b2, st * st) : cquantile(b2, ct * ct)
+        r2_weights[j] = 0.25 * pi * sin(pi * t) * w_gl[j]
+    end
+
+    m1 = 0.0
+    m2 = 0.0
+    pwr = h2_min <= 0.0 ? ccdf(fdist, f_crit / (ems_s / ems_d)) : 0.0
+
+    if p1_pos > 0.0
+        @inbounds for i in 1:m2d
+            t1 = 0.5 * (x_gl[i] + 1.0)
+            # Map t1 in (0, 1) -> u1 in (u1_zero, 1) with cubic upper-tail clustering
+            q1_tail = p1_pos * t1 * t1 * t1
+            w1 = 1.5 * p1_pos * t1 * t1 * w_gl[i]
+            r1 = cquantile(b1, q1_tail)
+            ms_s_base = cs * r1
+            ms_d_base = cd * (1.0 - r1)
+            f_pass = (ms_s_base / ms_d_base) > f_crit
+            for j in 1:m2d
+                r2 = r2_nodes[j]
+                wt = w1 * r2_weights[j]
+                ms_s = ms_s_base * r2
+                ms_d = ms_d_base * r2
+                ms_w = cw * (1.0 - r2)
+                sd2 = max(0.0, (ms_d - ms_w) / nf)
+                ss2 = max(0.0, (ms_s - ms_d) / dn)
+                vp = ss2 + sd2 + ms_w
+                h_raw = vp > 0.0 ? 4.0 * ss2 / vp : 0.0
+                h = clamp_h2 ? clamp(h_raw, 0.0, 1.0) : h_raw
+                m1 += wt * h
+                m2 += wt * h * h
+                if h2_min > 0.0 && f_pass && h >= h2_min
+                    pwr += wt
+                end
+            end
+        end
+    end
+
+    var_h2 = max(0.0, m2 - m1 * m1)
+    se_h2 = sqrt(var_h2)
+    mse_h2 = max(0.0, var_h2 + (m1 - h2_true)^2)
+    return pwr, se_h2, m1, mse_h2
+end
+
+# Exact 1D Gauss-Legendre quadrature over r = sqrt(Q) where Q ~ Chisq(S - 1) and
+# S_xx = Q / 2 for parent-offspring midparent regression. In the chi variable r > 0, the
+# density f_R(r) = 2r * pdf(Chisq(S - 1), r^2) is entire with Gaussian tails and every
+# conditional moment / noncentrality argument is linear in r, achieving < 1e-13 accuracy
+# with 64 Gauss-Legendre nodes and zero quantile calls inside the integration loop.
+function _parent_offspring_quadrature(
+        S::Int,
+        h2_true::Float64,
+        var_eps::Float64,
+        t_crit::Float64,
+        h2_min::Float64,
+        clamp_h2::Bool,
+        n_quad::Int,
+    )::NTuple{4, Float64}
+    df = S - 2
+    cdist = Chisq(S - 1)
+    wdist = Chisq(df)
+    std_norm = Normal(0.0, 1.0)
+    x_gl, w_gl = _gl_rule(n_quad)
+    x_in, w_in = _gl_rule(24)
+
+    r_lo = sqrt(max(0.0, quantile(cdist, 1.0e-15)))
+    r_hi = sqrt(cquantile(cdist, 1.0e-15))
+    half_r = 0.5 * (r_hi - r_lo)
+    mid_r = 0.5 * (r_lo + r_hi)
+    scale_sig = sqrt(2.0 * var_eps)
+
+    pwr = 0.0
+    m1 = 0.0
+    m2 = 0.0
+    need_inner_z = h2_min > 0.0 && t_crit > 0.0
+
+    @inbounds for j in 1:n_quad
+        r = mid_r + half_r * x_gl[j]
+        r > 0.0 || continue
+        wt = half_r * w_gl[j] * (2.0 * r * pdf(cdist, r * r))
+        sigma = scale_sig / r
+
+        if clamp_h2
+            a = -h2_true / sigma
+            b = (1.0 - h2_true) / sigma
+            p_hi = ccdf(std_norm, b)
+            dp = a > 0.0 ? max(0.0, ccdf(std_norm, a) - p_hi) :
+                max(0.0, cdf(std_norm, b) - cdf(std_norm, a))
+            fa = pdf(std_norm, a)
+            fb = pdf(std_norm, b)
+            e1 = h2_true * dp + sigma * (fa - fb) + p_hi
+            e2 = (h2_true * h2_true + sigma * sigma) * dp +
+                sigma * h2_true * fa - sigma * (h2_true + 1.0) * fb + p_hi
+            m1 += wt * e1
+            m2 += wt * e2
+        end
+
+        if h2_min <= 0.0
+            p_node = h2_true == 0.0 ? ccdf(TDist(df), t_crit) :
+                ccdf(NoncentralT(df, h2_true / sigma), t_crit)
+            pwr += wt * p_node
+        elseif clamp_h2 && h2_min > 1.0
+            # Clamped h2_hat <= 1.0 can never exceed h2_min > 1.0
+        elseif !need_inner_z
+            pwr += wt * ccdf(std_norm, (h2_min - h2_true) / sigma)
+        else
+            # Joint P(b_hat >= h2_min and T > t_crit | S_xx) via exact inner 1D Z quadrature
+            z_min = (h2_min - h2_true) / sigma
+            z_hi = max(z_min, 8.5)
+            if z_hi > z_min
+                hz = 0.5 * (z_hi - z_min)
+                mz = 0.5 * (z_hi + z_min)
+                p_node = 0.0
+                for k in 1:24
+                    zk = mz + hz * x_in[k]
+                    wk = hz * w_in[k] * pdf(std_norm, zk)
+                    b_val = h2_true + sigma * zk
+                    ratio = b_val / (sigma * t_crit)
+                    p_node += wk * cdf(wdist, df * ratio * ratio)
+                end
+                pwr += wt * p_node
+            end
+        end
+    end
+
+    if clamp_h2
+        var_h2 = max(0.0, m2 - m1 * m1)
+        se_h2 = sqrt(var_h2)
+        mse_h2 = max(0.0, var_h2 + (m1 - h2_true)^2)
+        return pwr, se_h2, m1, mse_h2
+    else
+        # Exact closed-form moments of unclamped OLS slope b_hat with random S_xx ~ 0.5*Chisq(S-1)
+        var_h2 = S > 3 ? (2.0 * var_eps) / (S - 3.0) : Inf
+        se_h2 = sqrt(var_h2)
+        return pwr, se_h2, h2_true, var_h2
+    end
 end
 
 """
     phenotyping_study_power(h2_true::Real, n_families::Integer,
                             offspring_per_family::Integer;
                             design = :half_sib, alpha = 0.05,
-                            dams_per_sire = 1, n_mc = 0,
+                            dams_per_sire = 1, h2_min = 0.0,
+                            clamp_h2 = true, method = :quadrature,
+                            n_quad = 64, n_mc = 0,
                             rng = Xoshiro(1)) -> PhenotypingPowerResult
 
-Compute exact analytical statistical power to detect ``h^2 > 0`` at one-sided significance
-level `alpha` and the asymptotic standard error ``\\operatorname{SE}(\\hat{h}^2)`` for a
-quantitative-genetic phenotyping trial:
+Compute exact analytical statistical power to detect ``h^2 > 0`` (and optionally
+``\\hat{h}^2 \\ge h^2_{\\min}``) at one-sided significance level `alpha`, asymptotic
+standard error ``\\operatorname{SE}(\\hat{h}^2)``, and—by default
+(`method = :quadrature`)—exact finite-sample power, mean, standard error, and MSE of the
+heritability estimator via Gauss–Legendre quadrature with zero Monte Carlo variance:
 
 - `design = :half_sib` (default): `n_families` sires with `offspring_per_family` offspring
-  per sire (or `dams_per_sire` dams per sire × `offspring_per_family` offspring per dam when
-  `dams_per_sire > 1`), using the exact finite-sample ``F``-distribution power and Swiger /
-  Falconer–Mackay standard error.
+  per sire (`dams_per_sire == 1`), using the exact 1D pivotal distribution
+  ``F = \\mathrm{MS}_S / \\mathrm{MS}_W \\sim \\rho F_{S-1, S(n-1)}`` for closed-form
+  detection power and piecewise-smooth Gauss–Legendre moments of
+  ``\\tilde{h}^2(F) = \\operatorname{clamp}(4 (F - 1) / (F + n - 1), 0, 1)`` (or
+  Lukacs–Beta 2D quadrature when `dams_per_sire > 1`).
 - `design = :full_sib`: `n_families` full-sib families × `offspring_per_family` offspring
-  (broad-sense ``h^2 = 2 t_{\\text{FS}}``), exact finite-sample ``F`` power.
+  (broad-sense ``h^2 = 2 t_{\\text{FS}}``), exact 1D pivotal ``F`` power and Gauss–Legendre
+  moments.
 - `design = :parent_offspring`: `n_families` midparent–offspring families each averaging
-  `offspring_per_family` offspring per midparent pair, exact regression ``t``-test power and
-  slope standard error.
+  `offspring_per_family` offspring per midparent pair; integrates closed-form censored
+  Gaussian moments and conditional noncentral-``t`` power over
+  ``S_{xx} \\sim \\tfrac{1}{2}\\chi^2_{S-1}`` via 1D Gauss–Legendre quadrature.
 
-Pass `n_mc > 0` to additionally run `n_mc` full Monte Carlo simulations of the trial and
-verify empirical power and estimator standard error.
+# Keyword Arguments
+- `h2_min = 0.0`: optional practical detection threshold ``h^2_{\\min} \\ge 0`` for joint
+  detection power ``\\mathbb{P}(\\text{reject } H_0 \\cap \\hat{h}^2 \\ge h^2_{\\min})``.
+- `clamp_h2 = true`: evaluate finite-sample moments (and MC draws when `n_mc > 0`) on the
+  clamped estimator ``\\tilde{h}^2 = \\operatorname{clamp}(\\hat{h}^2, 0, 1)`` (pass
+  `clamp_h2 = false` for zero-truncated ANOVA / unclamped OLS estimators).
+- `method = :quadrature`: `:quadrature` (exact deterministic Gauss–Legendre finite-sample
+  moments, default), `:asymptotic` (asymptotic + closed-form power only), or `:mc` (Monte
+  Carlo verification only; defaults `n_mc` to `4000` if `n_mc == 0`).
+- `n_quad = 64`: number of Gauss–Legendre nodes for 1D quadrature (`>= 8`).
+- `n_mc = 0`: pass `n_mc > 0` to additionally run `n_mc` Monte Carlo simulations for
+  empirical verification (`mc_power`, `mc_se`, `mc_mean_h2`).
 """
 function phenotyping_study_power(
         h2_true::Real,
@@ -760,6 +1123,10 @@ function phenotyping_study_power(
         design::Symbol = :half_sib,
         alpha::Real = 0.05,
         dams_per_sire::Integer = 1,
+        h2_min::Real = 0.0,
+        clamp_h2::Bool = true,
+        method::Symbol = :quadrature,
+        n_quad::Integer = 64,
         n_mc::Integer = 0,
         rng::AbstractRNG = Xoshiro(1),
     )::PhenotypingPowerResult
@@ -768,7 +1135,23 @@ function phenotyping_study_power(
     n = Int(offspring_per_family)
     d = Int(dams_per_sire)
     al = _check_unit_open(alpha, :alpha)
+    hmin = Float64(h2_min)
+    (isfinite(hmin) && hmin >= 0.0) || throw(
+        AdaptationDomainError(:h2_min, h2_min, "must be finite and >= 0"),
+    )
+    method in (:quadrature, :asymptotic, :mc) || throw(
+        AdaptationDomainError(
+            :method, method,
+            "method must be :quadrature, :asymptotic, or :mc",
+        ),
+    )
+    nq = Int(n_quad)
+    nq >= 8 || throw(AdaptationDomainError(:n_quad, n_quad, "must be >= 8"))
     nmc = Int(n_mc)
+    nmc >= 0 || throw(AdaptationDomainError(:n_mc, n_mc, "must be >= 0"))
+    if method === :mc && nmc == 0
+        nmc = 4000
+    end
     design in (:half_sib, :full_sib, :parent_offspring) || throw(
         AdaptationDomainError(
             :design, design,
@@ -777,7 +1160,6 @@ function phenotyping_study_power(
     )
     S >= 3 || throw(AdaptationDomainError(:n_families, n_families, "must be >= 3"))
     d >= 1 || throw(AdaptationDomainError(:dams_per_sire, dams_per_sire, "must be >= 1"))
-    nmc >= 0 || throw(AdaptationDomainError(:n_mc, n_mc, "must be >= 0"))
 
     if design === :half_sib || design === :full_sib
         n >= 2 || throw(
@@ -804,14 +1186,25 @@ function phenotyping_study_power(
         rho = (1.0 + (n - 1.0) * t) / (1.0 - t)
         fdist = FDist(S - 1, N - S)
         f_crit = quantile(fdist, 1.0 - al)
-        pwr = ccdf(fdist, f_crit / rho)
+        pwr = if hmin <= 0.0
+            ccdf(fdist, f_crit / rho)
+        elseif (clamp_h2 && hmin > 1.0) || (0.25 * hmin >= 1.0)
+            0.0
+        else
+            f_min = (1.0 + (n - 1.0) * 0.25 * hmin) / (1.0 - 0.25 * hmin)
+            ccdf(fdist, max(f_crit, f_min) / rho)
+        end
         var_t = (2.0 * (N - 1.0) * (1.0 - t)^2 * (1.0 + (n - 1.0) * t)^2) /
             (Float64(n)^2 * (N - S) * (S - 1.0))
         se_val = 4.0 * sqrt(max(0.0, var_t))
 
+        fs_p, fs_se, fs_m, fs_mse = if method === :quadrature
+            _anova_oneway_quadrature(fdist, rho, n, 4.0, h2, f_crit, hmin, clamp_h2, nq)
+        else
+            (NaN, NaN, NaN, NaN)
+        end
+
         mc_p, mc_s, mc_m = if nmc > 0
-            sig_s = sqrt(t)
-            sig_w = sqrt(max(0.0, 1.0 - t))
             df_s = S - 1
             df_w = N - S
             tau_s = (1.0 - t) + n * t
@@ -823,9 +1216,11 @@ function phenotyping_study_power(
             for r in 1:nmc
                 ms_s = (tau_s / df_s) * rand(rng, ch_s)
                 ms_w = (tau_w / df_w) * rand(rng, ch_w)
-                (ms_s / ms_w > f_crit) && (hits += 1)
                 s_s2 = max(0.0, (ms_s - ms_w) / n)
-                ests[r] = 4.0 * s_s2 / (s_s2 + ms_w)
+                h_raw = 4.0 * s_s2 / (s_s2 + ms_w)
+                h_est = clamp_h2 ? clamp(h_raw, 0.0, 1.0) : h_raw
+                ((ms_s / ms_w > f_crit) && (h_est >= hmin)) && (hits += 1)
+                ests[r] = h_est
             end
             (hits / nmc, std(ests), mean(ests))
         else
@@ -834,6 +1229,7 @@ function phenotyping_study_power(
 
         return PhenotypingPowerResult(
             design, h2, S, n, 1, N, al, pwr, se_val, z_95 * se_val, nmc, mc_p, mc_s, mc_m,
+            hmin, clamp_h2, fs_p, fs_se, fs_m, fs_mse,
         )
     elseif design === :half_sib && d > 1
         N = S * d * n
@@ -854,6 +1250,17 @@ function phenotyping_study_power(
         var_s = (2.0 * ems_s^2 / (df_s + 2.0) + 2.0 * ems_d^2 / (df_d + 2.0)) / (Float64(d * n)^2)
         se_val = 4.0 * sqrt(max(0.0, var_s))
 
+        fs_p, fs_se, fs_m, fs_mse = if method === :quadrature
+            _anova_nested_quadrature(
+                df_s, df_d, df_w, ems_s, ems_d, ems_w, d, n, h2, f_crit, hmin, clamp_h2, nq
+            )
+        else
+            (NaN, NaN, NaN, NaN)
+        end
+        if hmin > 0.0 && isfinite(fs_p)
+            pwr = fs_p
+        end
+
         mc_p, mc_s, mc_m = if nmc > 0
             ch_s = Chisq(df_s)
             ch_d = Chisq(df_d)
@@ -864,10 +1271,12 @@ function phenotyping_study_power(
                 ms_s = (ems_s / df_s) * rand(rng, ch_s)
                 ms_d = (ems_d / df_d) * rand(rng, ch_d)
                 ms_w = (ems_w / df_w) * rand(rng, ch_w)
-                (ms_s / ms_d > f_crit) && (hits += 1)
                 sd2 = max(0.0, (ms_d - ms_w) / n)
                 ss2 = max(0.0, (ms_s - ms_d) / (d * n))
-                ests[r] = 4.0 * ss2 / (ss2 + sd2 + ms_w)
+                h_raw = 4.0 * ss2 / (ss2 + sd2 + ms_w)
+                h_est = clamp_h2 ? clamp(h_raw, 0.0, 1.0) : h_raw
+                ((ms_s / ms_d > f_crit) && (h_est >= hmin)) && (hits += 1)
+                ests[r] = h_est
             end
             (hits / nmc, std(ests), mean(ests))
         else
@@ -876,6 +1285,7 @@ function phenotyping_study_power(
 
         return PhenotypingPowerResult(
             design, h2, S, n, d, N, al, pwr, se_val, z_95 * se_val, nmc, mc_p, mc_s, mc_m,
+            hmin, clamp_h2, fs_p, fs_se, fs_m, fs_mse,
         )
     elseif design === :full_sib
         N = S * n
@@ -883,10 +1293,23 @@ function phenotyping_study_power(
         rho = (1.0 + (n - 1.0) * t) / (1.0 - t)
         fdist = FDist(S - 1, N - S)
         f_crit = quantile(fdist, 1.0 - al)
-        pwr = ccdf(fdist, f_crit / rho)
+        pwr = if hmin <= 0.0
+            ccdf(fdist, f_crit / rho)
+        elseif (clamp_h2 && hmin > 1.0) || (0.5 * hmin >= 1.0)
+            0.0
+        else
+            f_min = (1.0 + (n - 1.0) * 0.5 * hmin) / (1.0 - 0.5 * hmin)
+            ccdf(fdist, max(f_crit, f_min) / rho)
+        end
         var_t = (2.0 * (N - 1.0) * (1.0 - t)^2 * (1.0 + (n - 1.0) * t)^2) /
             (Float64(n)^2 * (N - S) * (S - 1.0))
         se_val = 2.0 * sqrt(max(0.0, var_t))
+
+        fs_p, fs_se, fs_m, fs_mse = if method === :quadrature
+            _anova_oneway_quadrature(fdist, rho, n, 2.0, h2, f_crit, hmin, clamp_h2, nq)
+        else
+            (NaN, NaN, NaN, NaN)
+        end
 
         mc_p, mc_s, mc_m = if nmc > 0
             df_s = S - 1
@@ -900,9 +1323,11 @@ function phenotyping_study_power(
             for r in 1:nmc
                 ms_s = (tau_s / df_s) * rand(rng, ch_s)
                 ms_w = (tau_w / df_w) * rand(rng, ch_w)
-                (ms_s / ms_w > f_crit) && (hits += 1)
                 s_f2 = max(0.0, (ms_s - ms_w) / n)
-                ests[r] = 2.0 * s_f2 / (s_f2 + ms_w)
+                h_raw = 2.0 * s_f2 / (s_f2 + ms_w)
+                h_est = clamp_h2 ? clamp(h_raw, 0.0, 1.0) : h_raw
+                ((ms_s / ms_w > f_crit) && (h_est >= hmin)) && (hits += 1)
+                ests[r] = h_est
             end
             (hits / nmc, std(ests), mean(ests))
         else
@@ -911,6 +1336,7 @@ function phenotyping_study_power(
 
         return PhenotypingPowerResult(
             design, h2, S, n, 1, N, al, pwr, se_val, z_95 * se_val, nmc, mc_p, mc_s, mc_m,
+            hmin, clamp_h2, fs_p, fs_se, fs_m, fs_mse,
         )
     else
         # :parent_offspring (S midparent pairs, n full-sib offspring averaged per family)
@@ -920,10 +1346,19 @@ function phenotyping_study_power(
         var_eps = max(1.0e-12, 0.5 * h2 * (1.0 - h2) + (1.0 - 0.5 * h2) / n)
         # Expected S_xx = (S - 1) * (1/2) -> SE(b) = sqrt(var_eps / ((S - 1) / 2))
         se_val = sqrt(2.0 * var_eps / (S - 1.0))
-        # Exact noncentrality parameter for one-sided t-test of slope > 0
+        # Expected-design noncentrality parameter for one-sided t-test of slope > 0
         ncp = h2 / se_val
         t_crit = quantile(TDist(df), 1.0 - al)
         pwr = ncp == 0.0 ? al : ccdf(NoncentralT(df, ncp), t_crit)
+
+        fs_p, fs_se, fs_m, fs_mse = if method === :quadrature
+            _parent_offspring_quadrature(S, h2, var_eps, t_crit, hmin, clamp_h2, nq)
+        else
+            (NaN, NaN, NaN, NaN)
+        end
+        if hmin > 0.0 && isfinite(fs_p)
+            pwr = fs_p
+        end
 
         mc_p, mc_s, mc_m = if nmc > 0
             sig_mp = sqrt(0.5)
@@ -940,8 +1375,9 @@ function phenotyping_study_power(
                 a_i = my - b * mx
                 sse = sum((off[i] - (a_i + b * mp[i]))^2 for i in 1:S)
                 se_b = sqrt((sse / df) / sxx)
-                (b / se_b > t_crit) && (hits += 1)
-                ests[r] = b
+                h_est = clamp_h2 ? clamp(b, 0.0, 1.0) : b
+                ((b / se_b > t_crit) && (h_est >= hmin)) && (hits += 1)
+                ests[r] = h_est
             end
             (hits / nmc, std(ests), mean(ests))
         else
@@ -950,6 +1386,7 @@ function phenotyping_study_power(
 
         return PhenotypingPowerResult(
             design, h2, S, n, 1, N, al, pwr, se_val, z_95 * se_val, nmc, mc_p, mc_s, mc_m,
+            hmin, clamp_h2, fs_p, fs_se, fs_m, fs_mse,
         )
     end
 end

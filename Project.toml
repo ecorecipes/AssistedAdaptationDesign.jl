@@ -1,6 +1,6 @@
 name = "AssistedAdaptationDesign"
 uuid = "ffe90467-5e17-4cad-bab1-5162ace95cf8"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Simon Frost <sdwfrost@gmail.com>"]
 
 [deps]

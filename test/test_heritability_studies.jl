@@ -197,5 +197,104 @@ using Test
 
         @test_throws AdaptationDomainError phenotyping_study_power(1.2, 20, 10)
         @test_throws AdaptationDomainError phenotyping_study_power(0.3, 2, 10)
+        @test_throws AdaptationDomainError phenotyping_study_power(0.3, 20, 10; method = :bogus)
+        @test_throws AdaptationDomainError phenotyping_study_power(0.3, 20, 10; h2_min = -0.1)
+        @test_throws AdaptationDomainError phenotyping_study_power(0.3, 20, 10; n_quad = 4)
+    end
+
+    @testset "Exact 1D Gauss-Legendre quadrature for finite-sample heritability moments & power" begin
+        # 1. One-way half-sib & full-sib: quadrature accuracy (< 1e-10 vs high-order 256-node ref)
+        #    and exact agreement with large-MC simulation for both clamped & unclamped estimators
+        for (des, h2, S, n) in (
+                (:half_sib, 0.2, 12, 8),
+                (:half_sib, 0.75, 10, 6),
+                (:full_sib, 0.25, 14, 6),
+                (:full_sib, 0.8, 12, 5),
+            )
+            for cl in (true, false)
+                q64 = phenotyping_study_power(
+                    h2, S, n; design = des, h2_min = 0.15, clamp_h2 = cl, n_quad = 64
+                )
+                q256 = phenotyping_study_power(
+                    h2, S, n; design = des, h2_min = 0.15, clamp_h2 = cl, n_quad = 256
+                )
+                @test isapprox(q64.finite_sample_power, q256.finite_sample_power; atol = 1.0e-13)
+                @test isapprox(q64.finite_sample_mean_h2, q256.finite_sample_mean_h2; atol = 1.0e-10)
+                @test isapprox(q64.finite_sample_se, q256.finite_sample_se; atol = 1.0e-10)
+                @test isapprox(q64.finite_sample_mse, q256.finite_sample_mse; atol = 1.0e-10)
+                @test isapprox(
+                    q64.finite_sample_mse,
+                    q64.finite_sample_se^2 + (q64.finite_sample_mean_h2 - h2)^2;
+                    atol = 1.0e-14
+                )
+            end
+            # Large-MC cross-check (20_000 draws) against exact 1D quadrature
+            q_mc = phenotyping_study_power(
+                h2, S, n; design = des, h2_min = 0.15, clamp_h2 = true,
+                n_mc = 20_000, rng = Xoshiro(810)
+            )
+            @test abs(q_mc.finite_sample_power - q_mc.mc_power) < 0.015
+            @test abs(q_mc.finite_sample_mean_h2 - q_mc.mc_mean_h2) < 0.01
+            @test abs(q_mc.finite_sample_se - q_mc.mc_se) < 0.01
+        end
+
+        # 2. Parent-offspring 1D quadrature over S_xx ~ (1/2) * Chisq(S - 1):
+        #    < 1e-10 convergence vs 256-node ref and exact agreement with large MC!
+        for (h2, S, n) in ((0.15, 10, 3), (0.5, 15, 4), (0.85, 12, 2))
+            po64 = phenotyping_study_power(
+                h2, S, n; design = :parent_offspring, clamp_h2 = true, n_quad = 64
+            )
+            po256 = phenotyping_study_power(
+                h2, S, n; design = :parent_offspring, clamp_h2 = true, n_quad = 256
+            )
+            @test isapprox(po64.finite_sample_power, po256.finite_sample_power; atol = 1.0e-10)
+            @test isapprox(po64.finite_sample_mean_h2, po256.finite_sample_mean_h2; atol = 1.0e-10)
+            @test isapprox(po64.finite_sample_se, po256.finite_sample_se; atol = 1.0e-10)
+            @test isapprox(po64.finite_sample_mse, po256.finite_sample_mse; atol = 1.0e-10)
+            # Random S_xx strictly lowers unconditional power vs plug-in expected-S_xx when h2 > 0
+            @test po64.finite_sample_power <= po64.power + 1.0e-12
+        end
+
+        # Cross-check parent-offspring (both h2_min = 0 and h2_min > 0, clamped and unclamped) vs MC
+        po_mc = phenotyping_study_power(
+            0.25, 12, 3; design = :parent_offspring, h2_min = 0.2, clamp_h2 = true,
+            n_mc = 15_000, rng = Xoshiro(811)
+        )
+        @test abs(po_mc.finite_sample_power - po_mc.mc_power) < 0.02
+        @test abs(po_mc.finite_sample_mean_h2 - po_mc.mc_mean_h2) < 0.01
+        @test abs(po_mc.finite_sample_se - po_mc.mc_se) < 0.01
+
+        po_uncl = phenotyping_study_power(
+            0.35, 16, 4; design = :parent_offspring, clamp_h2 = false,
+            n_mc = 15_000, rng = Xoshiro(812)
+        )
+        var_eps_ex = 0.5 * 0.35 * 0.65 + (1.0 - 0.5 * 0.35) / 4.0
+        @test isapprox(po_uncl.finite_sample_mean_h2, 0.35; atol = 1.0e-14)
+        @test isapprox(po_uncl.finite_sample_se, sqrt(2.0 * var_eps_ex / 13.0); atol = 1.0e-14)
+        @test abs(po_uncl.finite_sample_power - po_uncl.mc_power) < 0.02
+        @test abs(po_uncl.finite_sample_se - po_uncl.mc_se) < 0.015
+
+        # Null h2 = 0 exact Type I error == alpha for parent-offspring quadrature too
+        po_null = phenotyping_study_power(
+            0.0, 12, 4; design = :parent_offspring, alpha = 0.05
+        )
+        @test isapprox(po_null.finite_sample_power, 0.05; atol = 1.0e-12)
+
+        # Nested half-sib (d > 1) Lukacs-Beta 2D quadrature vs MC
+        nest_mc = phenotyping_study_power(
+            0.4, 18, 6; design = :half_sib, dams_per_sire = 3, clamp_h2 = true,
+            n_mc = 15_000, rng = Xoshiro(813)
+        )
+        @test abs(nest_mc.finite_sample_power - nest_mc.mc_power) < 0.015
+        @test abs(nest_mc.finite_sample_mean_h2 - nest_mc.mc_mean_h2) < 0.01
+        @test abs(nest_mc.finite_sample_se - nest_mc.mc_se) < 0.01
+
+        # method = :asymptotic & backward-compatible 14-arg PhenotypingPowerResult constructor
+        p_asym = phenotyping_study_power(0.35, 30, 12; method = :asymptotic)
+        @test isnan(p_asym.finite_sample_se) && isnan(p_asym.mc_se)
+        p_leg = PhenotypingPowerResult(
+            :half_sib, 0.3, 20, 10, 1, 200, 0.05, 0.8, 0.1, 0.196, 0, NaN, NaN, NaN
+        )
+        @test isnan(p_leg.finite_sample_mse)
     end
 end

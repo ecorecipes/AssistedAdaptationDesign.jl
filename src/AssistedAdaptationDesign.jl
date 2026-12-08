@@ -33,13 +33,14 @@ Provides:
 """
 module AssistedAdaptationDesign
 
-using Distributions: Chisq, FDist, NoncentralT, Normal, TDist, ccdf, pdf, quantile
+using Distributions: Beta, Chisq, FDist, NoncentralT, Normal, TDist, ccdf, cdf, cquantile,
+    pdf, quantile
 using EcologicalInterfaces: EcologicalInterfaces, NoIntervention, apply_action, outcome,
     simulate, with_parameters
 using EffectivePopulationSize: GeneticCovarianceSpec, PedigreeData, gp_transfer_accuracy,
     lande_response, pedigree_kinship, ryman_laikre_ne
-using LinearAlgebra: Diagonal, I, Symmetric, cholesky, dot, eigen, eigmin, issuccess, logdet,
-    tr
+using LinearAlgebra: Diagonal, I, SymTridiagonal, Symmetric, cholesky, dot, eigen, eigmin,
+    issuccess, logdet, tr
 using Optim: Optim, Brent, optimize
 using Random: AbstractRNG, Xoshiro
 using Statistics: mean, std, var

@@ -527,5 +527,13 @@ function Base.show(io::IO, ::MIME"text/plain", p::PhenotypingPowerResult)
         io, "  exact power = ", _fmt_num(p.power), " (alpha=", _fmt_num(p.alpha; digits = 3),
         "), asymptotic SE = ", _fmt_num(p.se),
     )
+    if isfinite(p.finite_sample_se)
+        println(
+            io, "  finite-sample (clamp=", p.clamp_h2, "): power = ",
+            _fmt_num(p.finite_sample_power), ", E[h2_hat] = ",
+            _fmt_num(p.finite_sample_mean_h2), ", SE = ", _fmt_num(p.finite_sample_se),
+            ", MSE = ", _fmt_num(p.finite_sample_mse),
+        )
+    end
     return nothing
 end
