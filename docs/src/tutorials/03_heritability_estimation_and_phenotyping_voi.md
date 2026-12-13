@@ -102,9 +102,19 @@ end
 
 est_am = estimate_heritability(ped, y_obs; X = X, method = :animal_model)
 
-# 2. Companion midparent-offspring trial (120 families)
-mp = sqrt(0.5) .* randn(rng, 120)
-off = 22.0 .+ h2_true .* mp .+ sqrt(1.0 - 0.5 * h2_true^2) .* randn(rng, 120)
+# 2. Companion midparent-offspring trial (120 families, 4 offspring averaged per family)
+n_fam_po = 120
+a_s = sqrt(h2_true) .* randn(rng, n_fam_po)
+a_d = sqrt(h2_true) .* randn(rng, n_fam_po)
+p_s = a_s .+ sqrt(1.0 - h2_true) .* randn(rng, n_fam_po)
+p_d = a_d .+ sqrt(1.0 - h2_true) .* randn(rng, n_fam_po)
+mp = 0.5 .* (p_s .+ p_d)
+off_mat = [
+    22.0 + 0.5 * (a_s[i] + a_d[i]) + sqrt(0.5 * h2_true) * randn(rng) +
+        sqrt(1.0 - h2_true) * randn(rng)
+    for i in 1:n_fam_po, _ in 1:4
+]
+off = vec(mean(off_mat; dims = 2))
 est_po = estimate_heritability(mp, off; method = :parent_offspring)
 
 # 3. Companion nested paternal half-sib / full-sib trial (35 sires x 3 dams x 8 offspring)
@@ -152,16 +162,19 @@ md_table(
 
 | Estimator | n_obs | h^2 estimate | SE | 95% CI | V_A | V_P |
 |:---|---:|---:|---:|---:|---:|---:|
-| Midparent-offspring OLS | 120 | 0.087 | 0.111 | \[-0.13, 0.31\] | 0.071 | 0.814 |
-| Nested half-sib ANOVA | 840 | 0.32 | 0.147 | \[0.03, 0.61\] | 0.314 | 0.982 |
+| Midparent-offspring OLS | 120 | 0.335 | 0.072 | \[0.19, 0.48\] | 0.12 | 0.357 |
+| Nested half-sib ANOVA | 840 | 0.237 | 0.13 | \[-0.02, 0.49\] | 0.226 | 0.951 |
 | Animal-model REML (pedigree) | 200 | 0.436 | 0.134 | \[0.17, 0.7\] | 0.683 | 1.566 |
 
-All three estimators recover the true narrow-sense heritability
-$h^2 = 0.36$ well within their 95% confidence intervals, and the
-animal-model REML achieves a BLUP breeding-value accuracy of $r =$ 0.73
-across all 220 individuals—including $r =$ 0.827 for the 20 unphenotyped
-wild founders inferred purely from descendant phenotypes via
-$\mathbf{A} = 2\mathbf{K}$.
+All three estimators cover the true narrow-sense heritability $h^2 =$
+0.36 within their 95% confidence intervals—midparent–offspring OLS
+yields $\hat{h}^2 =$ 0.335 (95% CI \[0.19, 0.48\]), nested half-sib
+ANOVA yields $\hat{h}^2 =$ 0.237 (95% CI \[-0.02, 0.49\]), and
+animal-model REML yields $\hat{h}^2 =$ 0.436 (95% CI \[0.17,
+0.7\])—while the animal-model REML achieves a BLUP breeding-value
+accuracy of $r =$ 0.73 across all 220 individuals, including $r =$ 0.827
+for the 20 unphenotyped wild founders inferred purely from descendant
+phenotypes via $\mathbf{A} = 2\mathbf{K}$.
 
 ## Statistical Power Across Phenotyping Designs
 
@@ -339,20 +352,69 @@ decision-theoretic ENBS curve peaks at $S^* =$ 20 families: beyond that
 point, diminishing marginal decision improvement is outweighed by
 marginal phenotyping costs.
 
-## References
+```@raw html
+<div id="refs" class="references csl-bib-body hanging-indent">
+```
 
-- Falconer, D. S., and Trudy F. C. Mackay. 1996. *Introduction to Quantitative Genetics*. 4th ed. Longman.
+```@raw html
+<div id="ref-Falconer1996" class="csl-entry">
+```
 
+Falconer, D. S., and Trudy F. C. Mackay. 1996. *Introduction to
+Quantitative Genetics*. 4th ed. Longman.
 
-- Kang, Hyun Min, Noah A. Zaitlen, Claire M. Wade, et al. 2008. “Efficient Control of Population Structure in Model Organism Association Mapping.” *Genetics* 178 (3): 1709–23. <https://doi.org/10.1534/genetics.107.080101>.
+```@raw html
+</div>
+```
 
+```@raw html
+<div id="ref-Kang2008" class="csl-entry">
+```
 
-- Lynch, Michael, and Bruce Walsh. 1998. *Genetics and Analysis of Quantitative Traits*. Sinauer Associates.
+Kang, Hyun Min, Noah A. Zaitlen, Claire M. Wade, et al. 2008. “Efficient
+Control of Population Structure in Model Organism Association Mapping.”
+*Genetics* 178 (3): 1709–23.
+<https://doi.org/10.1534/genetics.107.080101>.
 
+```@raw html
+</div>
+```
 
-- Menzies, Nicolas A. 2016. “An Efficient Estimator for the Expected Value of Sample Information.” *Medical Decision Making* 36 (3): 308–20. <https://doi.org/10.1177/0272989X15583495>.
+```@raw html
+<div id="ref-Lynch1998" class="csl-entry">
+```
 
+Lynch, Michael, and Bruce Walsh. 1998. *Genetics and Analysis of
+Quantitative Traits*. Sinauer Associates.
 
-- Patterson, H. D., and R. Thompson. 1971. “Recovery of Inter-Block Information When Block Sizes Are Unequal.” *Biometrika* 58 (3): 545–54. <https://doi.org/10.1093/biomet/58.3.545>.
+```@raw html
+</div>
+```
 
+```@raw html
+<div id="ref-Menzies2016" class="csl-entry">
+```
 
+Menzies, Nicolas A. 2016. “An Efficient Estimator for the Expected Value
+of Sample Information.” *Medical Decision Making* 36 (3): 308–20.
+<https://doi.org/10.1177/0272989X15583495>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Patterson1971" class="csl-entry">
+```
+
+Patterson, H. D., and R. Thompson. 1971. “Recovery of Inter-Block
+Information When Block Sizes Are Unequal.” *Biometrika* 58 (3): 545–54.
+<https://doi.org/10.1093/biomet/58.3.545>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+</div>
+```

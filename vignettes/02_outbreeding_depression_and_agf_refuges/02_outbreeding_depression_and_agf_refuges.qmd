@@ -125,6 +125,8 @@ md_table(
 )
 ```
 
+Without assisted gene flow ($m = 0$), the recipient population cannot track the shifting optimum and declines steeply ($r^*(0) =$ `{julia} round(b_clean.no_agf_growth_rate; digits = 3)`). A modest influx of pre-adapted donors ($m \ge m_{\min} =$ `{julia} round(b_clean.m_min; digits = 3)`) restores positive quasi-stationary growth, peaking at $m_{\text{opt}} =$ `{julia} round(b_clean.m_opt; digits = 3)` ($r^* =$ `{julia} round(b_clean.max_growth_rate; digits = 3)`), while migration above $m_{\max} =$ `{julia} round(b_clean.m_max; digits = 3)` swamps local adaptation (illustrated by the `m = 0.85` curve in Panel A below). Imposing an outbreeding penalty ($\delta_{\text{out}} = 0.18$) leaves the minimum rescue threshold almost unchanged ($m_{\min} =$ `{julia} round(b_dmi.m_min; digits = 3)`) but shrinks the upper safe migration bound by more than half (to $m_{\max} =$ `{julia} round(b_dmi.m_max; digits = 3)`) and lowers peak growth to $r^* =$ `{julia} round(b_dmi.max_growth_rate; digits = 3)` at $m_{\text{opt}} =$ `{julia} round(b_dmi.m_opt; digits = 3)`.
+
 ## Joint Ryman–Laikre Supportive Stocking and Split-Population Wild Refuge Optimisation
 
 When a captive broodstock has effective size $N_{e,c} = 25$ supplementing a wild population of $N_{e,w} = 400$, unrestricted stocking collapses total effective size via the Ryman–Laikre effect [@Ryman1991]. Using `optimal_broodstock_split`, we jointly optimise the stocked-zone captive fraction $x$ and unstocked wild refuge fraction $r_{\text{refuge}}$ subject to maintaining $N_{e,\text{combined}} / N_{e,w} \ge 0.60$, where expected long-term persistence combines adaptive gain in the managed compartment and wild evolutionary insurance in the unstocked refuge.
@@ -181,21 +183,26 @@ png_figure(fig2)
 
 ## Stochastic Genetic-Rescue PVA Bridge (`PopulationViability.jl`)
 
-Finally, loading `PopulationViability` activates `AssistedAdaptationDesignPopulationViabilityExt`. `agf_to_genetic_rescue_spec` translates our `AssistedGeneFlowModel` and `DMIModel` directly into a `PopulationViability.GeneticRescueSpec` carrying the DMI-derived $F_2$ outbreeding penalty, and evaluates paired Common Random Numbers rescue trajectories:
+Finally, loading `PopulationViability` activates `AssistedAdaptationDesignPopulationViabilityExt`. `agf_to_genetic_rescue_spec` translates our `AssistedGeneFlowModel` and `DMIModel` directly into a `PopulationViability.GeneticRescueSpec` carrying the DMI-derived $F_2$ outbreeding penalty, and evaluates paired Common Random Numbers rescue trajectories using the haploid lethal-equivalents rate $B = (2B)/2 =$ `{julia} round(haploid_lethal_equivalents(LETHAL_EQUIVALENTS_JUVENILE); digits = 3)` per gamete (from O'Grady et al. 2006's median diploid $2B = 6.29$):
 
 ```{julia}
 U_pva = [0.38 0.0; 0.30 0.74]
 F_pva = [0.0 1.45; 0.0 0.0]
 demog = StochasticPVAModel(U_pva, F_pva; carrying_capacity = 350.0, env_sd_survival = 0.09)
+b_haploid = haploid_lethal_equivalents(LETHAL_EQUIVALENTS_JUVENILE)
 
 agf_pva = AssistedGeneFlowModel(;
-    migration_rate = 0.05, ne_nc_ratio = 0.25, N0 = 100.0, n_generations = 30,
+    migration_rate = 0.10, ne_nc_ratio = 0.25, N0 = 100.0, n_generations = 30,
 )
 spec_clean = agf_to_genetic_rescue_spec(
-    agf_pva, demog; n0 = [50.0, 50.0], n_reps = 150, frequency = 5, initial_inbreeding = 0.15,
+    agf_pva, demog;
+    n0 = [50.0, 50.0], n_reps = 150, frequency = 4, initial_inbreeding = 0.15,
+    lethal_equivalents_survival = b_haploid,
 )
 spec_dmi = agf_to_genetic_rescue_spec(
-    agf_pva, demog; n0 = [50.0, 50.0], dmi_model = dmi, n_reps = 150, frequency = 5, initial_inbreeding = 0.15,
+    agf_pva, demog;
+    n0 = [50.0, 50.0], dmi_model = dmi, n_reps = 150, frequency = 4, initial_inbreeding = 0.15,
+    lethal_equivalents_survival = b_haploid,
 )
 
 sim_clean = simulate_genetic_rescue(spec_clean; rng = Xoshiro(42))
@@ -209,5 +216,7 @@ md_table(
     ],
 )
 ```
+
+Without genetic rescue, inbreeding depression from $F_0 = 0.15$ drives the baseline extinction probability to `{julia} round(sim_clean.baseline_extinction_prob; digits = 3)` over the 30-generation horizon. Periodic translocation (10 migrants every 4 generations) reduces mean inbreeding by `{julia} round(sim_clean.inbreeding_reduction; digits = 3)` and cuts extinction probability to `{julia} round(sim_clean.rescued_extinction_prob; digits = 3)` in the absence of outbreeding depression. Incorporating the DMI-calibrated $F_2$ outbreeding penalty (`{julia} round(spec_dmi.outbreeding_penalty; digits = 3)`) roughly doubles residual extinction risk to `{julia} round(sim_dmi.rescued_extinction_prob; digits = 3)` (inbreeding reduction `{julia} round(sim_dmi.inbreeding_reduction; digits = 3)`), illustrating both the strong net viability gain of genetic rescue and the measurable demographic cost of divergent-donor incompatibilities.
 
 In the final tutorial ([Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information](../03_heritability_estimation_and_phenotyping_voi/03_heritability_estimation_and_phenotyping_voi.md)), we show how to estimate unknown narrow-sense heritability empirically and decide how many phenotyping families are worth funding before committing to a breeding programme.

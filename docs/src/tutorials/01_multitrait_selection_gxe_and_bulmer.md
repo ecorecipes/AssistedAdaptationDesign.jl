@@ -139,8 +139,8 @@ Notice that after 20 generations under infinite $N_e$, the simulated
 additive variance converges to 0.31154 matching the exact closed-form
 Bulmer (1971) equilibrium 0.31154 ($h^2_{\text{eq}} =$ 0.3418). Adding
 finite-broodstock drift ($N_e = 30$) compounds Bulmer erosion and cuts
-cumulative 20-generation gain by more than a third relative to the naive
-projection.
+cumulative 20-generation gain by 26.2% relative to the naive projection
+(from 14.04 down to 10.36 SD units).
 
 ``` julia
 gens = tr_bulmer.generations
@@ -356,26 +356,91 @@ Refuges](02_outbreeding_depression_and_agf_refuges.md)),
 we examine what happens when pre-adapted donors or captive broodstocks
 are translocated into wild recipient populations.
 
-## References
+```@raw html
+<div id="refs" class="references csl-bib-body hanging-indent">
+```
 
-- Bulmer, M. G. 1971. “The Effect of Selection on Genetic Variability.” *The American Naturalist* 105 (943): 201–11. <https://doi.org/10.1086/282718>.
+```@raw html
+<div id="ref-Bulmer1971" class="csl-entry">
+```
 
+Bulmer, M. G. 1971. “The Effect of Selection on Genetic Variability.”
+*The American Naturalist* 105 (943): 201–11.
+<https://doi.org/10.1086/282718>.
 
-- Falconer, D. S. 1952. “The Problem of Environment and Selection.” *The American Naturalist* 86 (830): 293–98. <https://doi.org/10.1086/281736>.
+```@raw html
+</div>
+```
 
+```@raw html
+<div id="ref-Falconer1952" class="csl-entry">
+```
 
-- Falconer, D. S., and Trudy F. C. Mackay. 1996. *Introduction to Quantitative Genetics*. 4th ed. Longman.
+Falconer, D. S. 1952. “The Problem of Environment and Selection.” *The
+American Naturalist* 86 (830): 293–98. <https://doi.org/10.1086/281736>.
 
+```@raw html
+</div>
+```
 
-- Hazel, L. N. 1943. “The Genetic Basis for Constructing Selection Indexes.” *Genetics* 28 (6): 476–90. <https://doi.org/10.1093/genetics/28.6.476>.
+```@raw html
+<div id="ref-Falconer1996" class="csl-entry">
+```
 
+Falconer, D. S., and Trudy F. C. Mackay. 1996. *Introduction to
+Quantitative Genetics*. 4th ed. Longman.
 
-- Kempthorne, Oscar, and Arne W. Nordskog. 1959. “Restricted Selection Indices.” *Biometrics* 15 (1): 10–19. <https://doi.org/10.2307/2527598>.
+```@raw html
+</div>
+```
 
+```@raw html
+<div id="ref-Hazel1943" class="csl-entry">
+```
 
-- Lande, Russell. 1979. “Quantitative Genetic Analysis of Multivariate Evolution, Applied to Brain:body Size Allometry.” *Evolution* 33 (1): 402–16. <https://doi.org/10.1111/j.1558-5646.1979.tb04694.x>.
+Hazel, L. N. 1943. “The Genetic Basis for Constructing Selection
+Indexes.” *Genetics* 28 (6): 476–90.
+<https://doi.org/10.1093/genetics/28.6.476>.
 
+```@raw html
+</div>
+```
 
-- Smith, H. Fairfield. 1936. “A Discriminant Function for Plant Selection.” *Annals of Eugenics* 7 (3): 240–50. <https://doi.org/10.1111/j.1469-1809.1936.tb02143.x>.
+```@raw html
+<div id="ref-Kempthorne1959" class="csl-entry">
+```
 
+Kempthorne, Oscar, and Arne W. Nordskog. 1959. “Restricted Selection
+Indices.” *Biometrics* 15 (1): 10–19. <https://doi.org/10.2307/2527598>.
 
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Lande1979" class="csl-entry">
+```
+
+Lande, Russell. 1979. “Quantitative Genetic Analysis of Multivariate
+Evolution, Applied to Brain:body Size Allometry.” *Evolution* 33 (1):
+402–16. <https://doi.org/10.1111/j.1558-5646.1979.tb04694.x>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Smith1936" class="csl-entry">
+```
+
+Smith, H. Fairfield. 1936. “A Discriminant Function for Plant
+Selection.” *Annals of Eugenics* 7 (3): 240–50.
+<https://doi.org/10.1111/j.1469-1809.1936.tb02143.x>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+</div>
+```

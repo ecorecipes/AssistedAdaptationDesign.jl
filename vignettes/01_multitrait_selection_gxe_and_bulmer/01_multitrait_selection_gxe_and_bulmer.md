@@ -139,8 +139,8 @@ Notice that after 20 generations under infinite $N_e$, the simulated
 additive variance converges to 0.31154 matching the exact closed-form
 Bulmer (1971) equilibrium 0.31154 ($h^2_{\text{eq}} =$ 0.3418). Adding
 finite-broodstock drift ($N_e = 30$) compounds Bulmer erosion and cuts
-cumulative 20-generation gain by more than a third relative to the naive
-projection.
+cumulative 20-generation gain by 26.2% relative to the naive projection
+(from 14.04 down to 10.36 SD units).
 
 ``` julia
 gens = tr_bulmer.generations

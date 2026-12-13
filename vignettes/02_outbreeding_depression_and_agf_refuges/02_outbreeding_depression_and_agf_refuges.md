@@ -190,6 +190,18 @@ md_table(
 | No outbreeding penalty          | 0.011 | 0.074 | 0.833 | -1.161 |      0.251 |
 | With outbreeding penalty (0.18) | 0.011 | 0.065 | 0.376 | -1.161 |      0.227 |
 
+Without assisted gene flow ($m = 0$), the recipient population cannot
+track the shifting optimum and declines steeply ($r^*(0) =$ -1.161). A
+modest influx of pre-adapted donors ($m \ge m_{\min} =$ 0.011) restores
+positive quasi-stationary growth, peaking at $m_{\text{opt}} =$ 0.074
+($r^* =$ 0.251), while migration above $m_{\max} =$ 0.833 swamps local
+adaptation (illustrated by the `m = 0.85` curve in Panel A below).
+Imposing an outbreeding penalty ($\delta_{\text{out}} = 0.18$) leaves
+the minimum rescue threshold almost unchanged ($m_{\min} =$ 0.011) but
+shrinks the upper safe migration bound by more than half (to
+$m_{\max} =$ 0.376) and lowers peak growth to $r^* =$ 0.227 at
+$m_{\text{opt}} =$ 0.065.
+
 ## Joint Ryman–Laikre Supportive Stocking and Split-Population Wild Refuge Optimisation
 
 When a captive broodstock has effective size $N_{e,c} = 25$
@@ -261,21 +273,28 @@ Finally, loading `PopulationViability` activates
 `agf_to_genetic_rescue_spec` translates our `AssistedGeneFlowModel` and
 `DMIModel` directly into a `PopulationViability.GeneticRescueSpec`
 carrying the DMI-derived $F_2$ outbreeding penalty, and evaluates paired
-Common Random Numbers rescue trajectories:
+Common Random Numbers rescue trajectories using the haploid
+lethal-equivalents rate $B = (2B)/2 =$ 3.145 per gamete (from O’Grady et
+al. 2006’s median diploid $2B = 6.29$):
 
 ``` julia
 U_pva = [0.38 0.0; 0.30 0.74]
 F_pva = [0.0 1.45; 0.0 0.0]
 demog = StochasticPVAModel(U_pva, F_pva; carrying_capacity = 350.0, env_sd_survival = 0.09)
+b_haploid = haploid_lethal_equivalents(LETHAL_EQUIVALENTS_JUVENILE)
 
 agf_pva = AssistedGeneFlowModel(;
-    migration_rate = 0.05, ne_nc_ratio = 0.25, N0 = 100.0, n_generations = 30,
+    migration_rate = 0.10, ne_nc_ratio = 0.25, N0 = 100.0, n_generations = 30,
 )
 spec_clean = agf_to_genetic_rescue_spec(
-    agf_pva, demog; n0 = [50.0, 50.0], n_reps = 150, frequency = 5, initial_inbreeding = 0.15,
+    agf_pva, demog;
+    n0 = [50.0, 50.0], n_reps = 150, frequency = 4, initial_inbreeding = 0.15,
+    lethal_equivalents_survival = b_haploid,
 )
 spec_dmi = agf_to_genetic_rescue_spec(
-    agf_pva, demog; n0 = [50.0, 50.0], dmi_model = dmi, n_reps = 150, frequency = 5, initial_inbreeding = 0.15,
+    agf_pva, demog;
+    n0 = [50.0, 50.0], dmi_model = dmi, n_reps = 150, frequency = 4, initial_inbreeding = 0.15,
+    lethal_equivalents_survival = b_haploid,
 )
 
 sim_clean = simulate_genetic_rescue(spec_clean; rng = Xoshiro(42))
@@ -292,8 +311,18 @@ md_table(
 
 | PVA Genetic Rescue Spec | Outbreeding penalty | Baseline P(ext) | Rescued P(ext) | Inbreeding reduction |
 |:---|---:|---:|---:|---:|
-| No DMI penalty | 0.0 | 1.0 | 1.0 | 0.015 |
-| DMI-calibrated F2 penalty | 0.197 | 1.0 | 1.0 | 0.056 |
+| No DMI penalty | 0.0 | 1.0 | 0.107 | 0.681 |
+| DMI-calibrated F2 penalty | 0.197 | 1.0 | 0.227 | 0.67 |
+
+Without genetic rescue, inbreeding depression from $F_0 = 0.15$ drives
+the baseline extinction probability to 1.0 over the 30-generation
+horizon. Periodic translocation (10 migrants every 4 generations)
+reduces mean inbreeding by 0.681 and cuts extinction probability to
+0.107 in the absence of outbreeding depression. Incorporating the
+DMI-calibrated $F_2$ outbreeding penalty (0.197) roughly doubles
+residual extinction risk to 0.227 (inbreeding reduction 0.67),
+illustrating both the strong net viability gain of genetic rescue and
+the measurable demographic cost of divergent-donor incompatibilities.
 
 In the final tutorial ([Heritability Estimation, Animal-Model REML, and
 Phenotyping Value of

@@ -69,9 +69,19 @@ end
 
 est_am = estimate_heritability(ped, y_obs; X = X, method = :animal_model)
 
-# 2. Companion midparent-offspring trial (120 families)
-mp = sqrt(0.5) .* randn(rng, 120)
-off = 22.0 .+ h2_true .* mp .+ sqrt(1.0 - 0.5 * h2_true^2) .* randn(rng, 120)
+# 2. Companion midparent-offspring trial (120 families, 4 offspring averaged per family)
+n_fam_po = 120
+a_s = sqrt(h2_true) .* randn(rng, n_fam_po)
+a_d = sqrt(h2_true) .* randn(rng, n_fam_po)
+p_s = a_s .+ sqrt(1.0 - h2_true) .* randn(rng, n_fam_po)
+p_d = a_d .+ sqrt(1.0 - h2_true) .* randn(rng, n_fam_po)
+mp = 0.5 .* (p_s .+ p_d)
+off_mat = [
+    22.0 + 0.5 * (a_s[i] + a_d[i]) + sqrt(0.5 * h2_true) * randn(rng) +
+        sqrt(1.0 - h2_true) * randn(rng)
+    for i in 1:n_fam_po, _ in 1:4
+]
+off = vec(mean(off_mat; dims = 2))
 est_po = estimate_heritability(mp, off; method = :parent_offspring)
 
 # 3. Companion nested paternal half-sib / full-sib trial (35 sires x 3 dams x 8 offspring)
@@ -117,7 +127,7 @@ md_table(
 )
 ```
 
-All three estimators recover the true narrow-sense heritability $h^2 = 0.36$ well within their 95% confidence intervals, and the animal-model REML achieves a BLUP breeding-value accuracy of $r =$ `{julia} round(ebv_cor; digits = 3)` across all 220 individuals---including $r =$ `{julia} round(founder_cor; digits = 3)` for the 20 unphenotyped wild founders inferred purely from descendant phenotypes via $\mathbf{A} = 2\mathbf{K}$.
+`{julia} n_cov = count(e -> e.ci_lower <= h2_true <= e.ci_upper, (est_po, est_hs, est_am)); n_cov == 3 ? "All three estimators" : "$(n_cov) of three estimators"` cover the true narrow-sense heritability $h^2 =$ `{julia} h2_true` within their 95% confidence intervals—midparent–offspring OLS yields $\hat{h}^2 =$ `{julia} round(est_po.h2; digits = 3)` (95% CI [`{julia} round(est_po.ci_lower; digits = 2)`, `{julia} round(est_po.ci_upper; digits = 2)`]), nested half-sib ANOVA yields $\hat{h}^2 =$ `{julia} round(est_hs.h2; digits = 3)` (95% CI [`{julia} round(est_hs.ci_lower; digits = 2)`, `{julia} round(est_hs.ci_upper; digits = 2)`]), and animal-model REML yields $\hat{h}^2 =$ `{julia} round(est_am.h2; digits = 3)` (95% CI [`{julia} round(est_am.ci_lower; digits = 2)`, `{julia} round(est_am.ci_upper; digits = 2)`])—while the animal-model REML achieves a BLUP breeding-value accuracy of $r =$ `{julia} round(ebv_cor; digits = 3)` across all 220 individuals, including $r =$ `{julia} round(founder_cor; digits = 3)` for the 20 unphenotyped wild founders inferred purely from descendant phenotypes via $\mathbf{A} = 2\mathbf{K}$.
 
 ## Statistical Power Across Phenotyping Designs
 

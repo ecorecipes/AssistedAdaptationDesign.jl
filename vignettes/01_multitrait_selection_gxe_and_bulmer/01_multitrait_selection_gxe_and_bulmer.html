@@ -2,16 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Simon Frost" />
   <title>Multi-Trait Selective Breeding Under Bulmer Variance Erosion, Pleiotropic Trade-Offs, and G x E Transfer</title>
   <style>
 
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 
 ul.task-list[class]{list-style: none;}
@@ -162,7 +165,7 @@ adaptation:</p>
 <li><strong>Bulmer gametic-phase disequilibrium</strong> (Bulmer 1971):
 truncation selection generates negative linkage disequilibrium among
 alleles of like sign, depressing standing additive variance
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐆</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\mathbf{G}_t</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑮</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\mathbf{G}_t</annotation></semantics></math>
 from generation 2 onward even in infinite populations.</li>
 <li><strong>Finite-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>e</mi></msub><annotation encoding="application/x-tex">N_e</annotation></semantics></math>
 genetic drift</strong>: small captive broodstocks erode genic variance
@@ -320,8 +323,9 @@ closed-form Bulmer (1971) equilibrium 0.31154
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>h</mi><mtext mathvariant="normal">eq</mtext><mn>2</mn></msubsup><mo>=</mo></mrow><annotation encoding="application/x-tex">h^2_{\text{eq}} =</annotation></semantics></math>
 0.3418). Adding finite-broodstock drift
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">N_e = 30</annotation></semantics></math>)
-compounds Bulmer erosion and cuts cumulative 20-generation gain by more
-than a third relative to the naive projection.</p>
+compounds Bulmer erosion and cuts cumulative 20-generation gain by 26.2%
+relative to the naive projection (from 14.04 down to 10.36 SD
+units).</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>gens <span class="op">=</span> tr_bulmer.generations</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>va_naive <span class="op">=</span> [G[<span class="fl">1</span>, <span class="fl">1</span>] for G <span class="kw">in</span> tr_naive.G_series]</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>va_bulmer <span class="op">=</span> [G[<span class="fl">1</span>, <span class="fl">1</span>] for G <span class="kw">in</span> tr_bulmer.G_series]</span>

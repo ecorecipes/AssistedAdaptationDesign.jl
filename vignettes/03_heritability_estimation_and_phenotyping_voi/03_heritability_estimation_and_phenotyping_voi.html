@@ -2,16 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Simon Frost" />
   <title>Heritability Estimation, Animal-Model REML, and Phenotyping Value of Information</title>
   <style>
 
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 
 ul.task-list[class]{list-style: none;}
@@ -241,52 +244,62 @@ nested sire/dam half-sib trials at the same true
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>est_am <span class="op">=</span> <span class="fu">estimate_heritability</span>(ped, y_obs; X <span class="op">=</span> X, method <span class="op">=</span> <span class="op">:</span>animal_model)</span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Companion midparent-offspring trial (120 families)</span></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>mp <span class="op">=</span> <span class="fu">sqrt</span>(<span class="fl">0.5</span>) <span class="op">.*</span> <span class="fu">randn</span>(rng, <span class="fl">120</span>)</span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>off <span class="op">=</span> <span class="fl">22.0</span> <span class="op">.+</span> h2_true <span class="op">.*</span> mp <span class="op">.+</span> <span class="fu">sqrt</span>(<span class="fl">1.0</span> <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> h2_true<span class="op">^</span><span class="fl">2</span>) <span class="op">.*</span> <span class="fu">randn</span>(rng, <span class="fl">120</span>)</span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>est_po <span class="op">=</span> <span class="fu">estimate_heritability</span>(mp, off; method <span class="op">=</span> <span class="op">:</span>parent_offspring)</span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Companion nested paternal half-sib / full-sib trial (35 sires x 3 dams x 8 offspring)</span></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>s_vec <span class="op">=</span> <span class="dt">Int</span>[]</span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>d_vec <span class="op">=</span> <span class="dt">Int</span>[]</span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>y_hs <span class="op">=</span> <span class="dt">Float64</span>[]</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">35</span></span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    us <span class="op">=</span> <span class="fu">sqrt</span>(<span class="fl">0.25</span> <span class="op">*</span> h2_true) <span class="op">*</span> <span class="fu">randn</span>(rng)</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> d_i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>        did <span class="op">=</span> (s <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> <span class="fl">3</span> <span class="op">+</span> d_i</span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>        ud <span class="op">=</span> <span class="fu">sqrt</span>(<span class="fl">0.25</span> <span class="op">*</span> h2_true <span class="op">+</span> <span class="fl">0.04</span>) <span class="op">*</span> <span class="fu">randn</span>(rng) <span class="co"># includes small dominance/maternal variance</span></span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span></span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>            <span class="fu">push!</span>(s_vec, s)</span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>            <span class="fu">push!</span>(d_vec, did)</span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>            <span class="fu">push!</span>(y_hs, <span class="fl">22.0</span> <span class="op">+</span> us <span class="op">+</span> ud <span class="op">+</span> <span class="fu">sqrt</span>(<span class="fl">1.0</span> <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> h2_true <span class="op">-</span> <span class="fl">0.04</span>) <span class="op">*</span> <span class="fu">randn</span>(rng))</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>est_hs <span class="op">=</span> <span class="fu">estimate_heritability</span>(s_vec, y_hs; dam <span class="op">=</span> d_vec, method <span class="op">=</span> <span class="op">:</span>half_sib)</span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>ebv_cor <span class="op">=</span> <span class="fu">cor</span>(est_am.breeding_values, u_true)</span>
-<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>founder_cor <span class="op">=</span> <span class="fu">cor</span>(est_am.breeding_values[<span class="fl">1</span><span class="op">:</span><span class="fl">20</span>], u_true[<span class="fl">1</span><span class="op">:</span><span class="fl">20</span>])</span>
-<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="fu">md_table</span>(</span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Estimator&quot;</span>, <span class="st">&quot;n_obs&quot;</span>, <span class="st">&quot;h^2 estimate&quot;</span>, <span class="st">&quot;SE&quot;</span>, <span class="st">&quot;95% CI&quot;</span>, <span class="st">&quot;V_A&quot;</span>, <span class="st">&quot;V_P&quot;</span>],</span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>    [</span>
-<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>        [</span>
-<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Midparent-offspring OLS&quot;</span>, est_po.n_obs, est_po.h2, est_po.se,</span>
-<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(est_po.ci_lower; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(est_po.ci_upper; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">]&quot;</span>,</span>
-<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>            est_po.va, est_po.vp,</span>
-<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>        ],</span>
-<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>        [</span>
-<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Nested half-sib ANOVA&quot;</span>, est_hs.n_obs, est_hs.h2, est_hs.se,</span>
-<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(est_hs.ci_lower; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(est_hs.ci_upper; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">]&quot;</span>,</span>
-<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>            est_hs.va, est_hs.vp,</span>
-<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Companion midparent-offspring trial (120 families, 4 offspring averaged per family)</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>n_fam_po <span class="op">=</span> <span class="fl">120</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>a_s <span class="op">=</span> <span class="fu">sqrt</span>(h2_true) <span class="op">.*</span> <span class="fu">randn</span>(rng, n_fam_po)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>a_d <span class="op">=</span> <span class="fu">sqrt</span>(h2_true) <span class="op">.*</span> <span class="fu">randn</span>(rng, n_fam_po)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>p_s <span class="op">=</span> a_s <span class="op">.+</span> <span class="fu">sqrt</span>(<span class="fl">1.0</span> <span class="op">-</span> h2_true) <span class="op">.*</span> <span class="fu">randn</span>(rng, n_fam_po)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>p_d <span class="op">=</span> a_d <span class="op">.+</span> <span class="fu">sqrt</span>(<span class="fl">1.0</span> <span class="op">-</span> h2_true) <span class="op">.*</span> <span class="fu">randn</span>(rng, n_fam_po)</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>mp <span class="op">=</span> <span class="fl">0.5</span> <span class="op">.*</span> (p_s <span class="op">.+</span> p_d)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>off_mat <span class="op">=</span> [</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    <span class="fl">22.0</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> (a_s[i] <span class="op">+</span> a_d[i]) <span class="op">+</span> <span class="fu">sqrt</span>(<span class="fl">0.5</span> <span class="op">*</span> h2_true) <span class="op">*</span> <span class="fu">randn</span>(rng) <span class="op">+</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sqrt</span>(<span class="fl">1.0</span> <span class="op">-</span> h2_true) <span class="op">*</span> <span class="fu">randn</span>(rng)</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n_fam_po, _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>off <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">mean</span>(off_mat; dims <span class="op">=</span> <span class="fl">2</span>))</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>est_po <span class="op">=</span> <span class="fu">estimate_heritability</span>(mp, off; method <span class="op">=</span> <span class="op">:</span>parent_offspring)</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Companion nested paternal half-sib / full-sib trial (35 sires x 3 dams x 8 offspring)</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>s_vec <span class="op">=</span> <span class="dt">Int</span>[]</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>d_vec <span class="op">=</span> <span class="dt">Int</span>[]</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>y_hs <span class="op">=</span> <span class="dt">Float64</span>[]</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">35</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    us <span class="op">=</span> <span class="fu">sqrt</span>(<span class="fl">0.25</span> <span class="op">*</span> h2_true) <span class="op">*</span> <span class="fu">randn</span>(rng)</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> d_i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>        did <span class="op">=</span> (s <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> <span class="fl">3</span> <span class="op">+</span> d_i</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>        ud <span class="op">=</span> <span class="fu">sqrt</span>(<span class="fl">0.25</span> <span class="op">*</span> h2_true <span class="op">+</span> <span class="fl">0.04</span>) <span class="op">*</span> <span class="fu">randn</span>(rng) <span class="co"># includes small dominance/maternal variance</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>            <span class="fu">push!</span>(s_vec, s)</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>            <span class="fu">push!</span>(d_vec, did)</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>            <span class="fu">push!</span>(y_hs, <span class="fl">22.0</span> <span class="op">+</span> us <span class="op">+</span> ud <span class="op">+</span> <span class="fu">sqrt</span>(<span class="fl">1.0</span> <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> h2_true <span class="op">-</span> <span class="fl">0.04</span>) <span class="op">*</span> <span class="fu">randn</span>(rng))</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>est_hs <span class="op">=</span> <span class="fu">estimate_heritability</span>(s_vec, y_hs; dam <span class="op">=</span> d_vec, method <span class="op">=</span> <span class="op">:</span>half_sib)</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>ebv_cor <span class="op">=</span> <span class="fu">cor</span>(est_am.breeding_values, u_true)</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>founder_cor <span class="op">=</span> <span class="fu">cor</span>(est_am.breeding_values[<span class="fl">1</span><span class="op">:</span><span class="fl">20</span>], u_true[<span class="fl">1</span><span class="op">:</span><span class="fl">20</span>])</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="fu">md_table</span>(</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;Estimator&quot;</span>, <span class="st">&quot;n_obs&quot;</span>, <span class="st">&quot;h^2 estimate&quot;</span>, <span class="st">&quot;SE&quot;</span>, <span class="st">&quot;95% CI&quot;</span>, <span class="st">&quot;V_A&quot;</span>, <span class="st">&quot;V_P&quot;</span>],</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>    [</span>
 <span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>        [</span>
-<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Animal-model REML (pedigree)&quot;</span>, est_am.n_obs, est_am.h2, est_am.se,</span>
-<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(est_am.ci_lower; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(est_am.ci_upper; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">]&quot;</span>,</span>
-<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>            est_am.va, est_am.vp,</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Midparent-offspring OLS&quot;</span>, est_po.n_obs, est_po.h2, est_po.se,</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(est_po.ci_lower; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(est_po.ci_upper; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">]&quot;</span>,</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>            est_po.va, est_po.vp,</span>
 <span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>        ],</span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>    ],</span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>        [</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Nested half-sib ANOVA&quot;</span>, est_hs.n_obs, est_hs.h2, est_hs.se,</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(est_hs.ci_lower; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(est_hs.ci_upper; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">]&quot;</span>,</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>            est_hs.va, est_hs.vp,</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>        [</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Animal-model REML (pedigree)&quot;</span>, est_am.n_obs, est_am.h2, est_am.se,</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;[</span><span class="sc">$</span>(<span class="fu">round</span>(est_am.ci_lower; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">, </span><span class="sc">$</span>(<span class="fu">round</span>(est_am.ci_upper; digits <span class="op">=</span> <span class="fl">2</span>))<span class="st">]&quot;</span>,</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>            est_am.va, est_am.vp,</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <thead>
 <tr>
@@ -303,20 +316,20 @@ nested sire/dam half-sib trials at the same true
 <tr>
 <td style="text-align: left;">Midparent-offspring OLS</td>
 <td style="text-align: right;">120</td>
-<td style="text-align: right;">0.087</td>
-<td style="text-align: right;">0.111</td>
-<td style="text-align: right;">[-0.13, 0.31]</td>
-<td style="text-align: right;">0.071</td>
-<td style="text-align: right;">0.814</td>
+<td style="text-align: right;">0.335</td>
+<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">[0.19, 0.48]</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">0.357</td>
 </tr>
 <tr>
 <td style="text-align: left;">Nested half-sib ANOVA</td>
 <td style="text-align: right;">840</td>
-<td style="text-align: right;">0.32</td>
-<td style="text-align: right;">0.147</td>
-<td style="text-align: right;">[0.03, 0.61]</td>
-<td style="text-align: right;">0.314</td>
-<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">0.237</td>
+<td style="text-align: right;">0.13</td>
+<td style="text-align: right;">[-0.02, 0.49]</td>
+<td style="text-align: right;">0.226</td>
+<td style="text-align: right;">0.951</td>
 </tr>
 <tr>
 <td style="text-align: left;">Animal-model REML (pedigree)</td>
@@ -329,16 +342,23 @@ nested sire/dam half-sib trials at the same true
 </tr>
 </tbody>
 </table>
-<p>All three estimators recover the true narrow-sense heritability
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><mn>0.36</mn></mrow><annotation encoding="application/x-tex">h^2 = 0.36</annotation></semantics></math>
-well within their 95% confidence intervals, and the animal-model REML
-achieves a BLUP breeding-value accuracy of
+<p>All three estimators cover the true narrow-sense heritability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo></mrow><annotation encoding="application/x-tex">h^2 =</annotation></semantics></math>
+0.36 within their 95% confidence intervals—midparent–offspring OLS
+yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>h</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>=</mo></mrow><annotation encoding="application/x-tex">\hat{h}^2 =</annotation></semantics></math>
+0.335 (95% CI [0.19, 0.48]), nested half-sib ANOVA yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>h</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>=</mo></mrow><annotation encoding="application/x-tex">\hat{h}^2 =</annotation></semantics></math>
+0.237 (95% CI [-0.02, 0.49]), and animal-model REML yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>h</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>=</mo></mrow><annotation encoding="application/x-tex">\hat{h}^2 =</annotation></semantics></math>
+0.436 (95% CI [0.17, 0.7])—while the animal-model REML achieves a BLUP
+breeding-value accuracy of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo></mrow><annotation encoding="application/x-tex">r =</annotation></semantics></math>
-0.73 across all 220 individuals—including
+0.73 across all 220 individuals, including
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo></mrow><annotation encoding="application/x-tex">r =</annotation></semantics></math>
 0.827 for the 20 unphenotyped wild founders inferred purely from
 descendant phenotypes via
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐀</mi><mo>=</mo><mn>2</mn><mi>𝐊</mi></mrow><annotation encoding="application/x-tex">\mathbf{A} = 2\mathbf{K}</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑨</mi><mo>=</mo><mn>2</mn><mi mathvariant="bold-italic">𝑲</mi></mrow><annotation encoding="application/x-tex">\mathbf{A} = 2\mathbf{K}</annotation></semantics></math>.</p>
 <h1 id="statistical-power-across-phenotyping-designs">Statistical Power
 Across Phenotyping Designs</h1>
 <p>Before conducting a trial in a new conservation species,

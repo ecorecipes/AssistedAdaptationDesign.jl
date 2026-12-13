@@ -94,7 +94,7 @@ md_table(
 )
 ```
 
-Notice that after 20 generations under infinite $N_e$, the simulated additive variance converges to `{julia} round(tr_bulmer.G_series[end][1, 1]; digits = 5)` matching the exact closed-form Bulmer (1971) equilibrium `{julia} round(eq.va_eq; digits = 5)` ($h^2_{\text{eq}} =$ `{julia} round(eq.h2_eq; digits = 4)`). Adding finite-broodstock drift ($N_e = 30$) compounds Bulmer erosion and cuts cumulative 20-generation gain by more than a third relative to the naive projection.
+Notice that after 20 generations under infinite $N_e$, the simulated additive variance converges to `{julia} round(tr_bulmer.G_series[end][1, 1]; digits = 5)` matching the exact closed-form Bulmer (1971) equilibrium `{julia} round(eq.va_eq; digits = 5)` ($h^2_{\text{eq}} =$ `{julia} round(eq.h2_eq; digits = 4)`). Adding finite-broodstock drift ($N_e = 30$) compounds Bulmer erosion and cuts cumulative 20-generation gain by `{julia} round(100 * (1 - tr_drift.mean_phenotype[end, 1] / tr_naive.mean_phenotype[end, 1]); digits = 1)`% relative to the naive projection (from `{julia} round(tr_naive.mean_phenotype[end, 1]; digits = 2)` down to `{julia} round(tr_drift.mean_phenotype[end, 1]; digits = 2)` SD units).
 
 ```{julia}
 gens = tr_bulmer.generations
