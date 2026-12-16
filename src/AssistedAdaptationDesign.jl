@@ -19,8 +19,9 @@ Provides:
   [`simulate_hybrid_breakdown`](@ref) (Orr 1995; Turelli & Orr 2000).
 - **Assisted gene flow (AGF) and Ryman–Laikre split-population refuges**:
   [`AssistedGeneFlowModel`](@ref), [`simulate_agf`](@ref),
-  [`critical_migration_bounds`](@ref), and [`optimal_broodstock_split`](@ref) built on
-  `EffectivePopulationSize.ryman_laikre_ne`.
+  [`critical_migration_bounds`](@ref), [`optimal_broodstock_split`](@ref),
+  [`DynamicBroodstockModel`](@ref), [`simulate_dynamic_broodstock`](@ref), and
+  [`dynamic_broodstock_split`](@ref) built on `EffectivePopulationSize.ryman_laikre_ne`.
 - **Heritability estimation and phenotyping trial design**: [`HeritabilityEstimate`](@ref),
   [`estimate_heritability`](@ref) (`:parent_offspring`, `:half_sib`, and exact spectral
   Profile REML `:animal_model` using `EffectivePopulationSize.pedigree_kinship`),
@@ -60,8 +61,10 @@ export lynch_coefficients, hybrid_generation_mean, fit_lynch_epistasis,
     dmi_breakdown_score, dmi_generation_fitness, simulate_hybrid_breakdown
 
 # Assisted gene flow (AGF) & Ryman-Laikre split-population refuge optimisation
-export AssistedGeneFlowModel, AGFTrajectory, AGFMigrationBounds, BroodstockSplitResult
-export simulate_agf, critical_migration_bounds, optimal_broodstock_split
+export AssistedGeneFlowModel, AGFTrajectory, AGFMigrationBounds, BroodstockSplitResult,
+    DynamicBroodstockModel, DynamicBroodstockTrajectory, DynamicBroodstockSplitResult
+export simulate_agf, critical_migration_bounds, optimal_broodstock_split,
+    simulate_dynamic_broodstock, dynamic_broodstock_split
 
 # Heritability (h^2) estimation & phenotyping study power
 export HeritabilityEstimate, PhenotypingPowerResult

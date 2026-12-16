@@ -501,6 +501,125 @@ function Base.show(io::IO, ::MIME"text/plain", r::BroodstockSplitResult)
     return nothing
 end
 
+const _DYN_TRAJ_COLS = (
+    :t, :x1, :x2, :R, :z1, :V_A1, :F1, :ne_wild, :ne_combined,
+)
+const _DYN_TRAJ_ROW = NamedTuple{
+    _DYN_TRAJ_COLS,
+    Tuple{
+        Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64,
+    },
+}
+
+Tables.istable(::Type{DynamicBroodstockTrajectory}) = true
+Tables.rowaccess(::Type{DynamicBroodstockTrajectory}) = true
+Tables.columnaccess(::Type{DynamicBroodstockTrajectory}) = true
+function Tables.schema(::DynamicBroodstockTrajectory)
+    return Tables.Schema(
+        _DYN_TRAJ_COLS,
+        (Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64),
+    )
+end
+function Tables.rows(tr::DynamicBroodstockTrajectory)::Vector{_DYN_TRAJ_ROW}
+    n = length(tr.t)
+    out = Vector{_DYN_TRAJ_ROW}(undef, n)
+    for i in 1:n
+        out[i] = NamedTuple{_DYN_TRAJ_COLS}(
+            (
+                tr.t[i], tr.x1[i], tr.x2[i], tr.R[i], tr.z1[i],
+                tr.V_A1[i], tr.F1[i], tr.ne_wild[i], tr.ne_combined[i],
+            ),
+        )
+    end
+    return out
+end
+function Tables.columns(tr::DynamicBroodstockTrajectory)
+    return NamedTuple{_DYN_TRAJ_COLS}(
+        (
+            copy(tr.t), copy(tr.x1), copy(tr.x2), copy(tr.R), copy(tr.z1),
+            copy(tr.V_A1), copy(tr.F1), copy(tr.ne_wild), copy(tr.ne_combined),
+        ),
+    )
+end
+
+Tables.istable(::Type{DynamicBroodstockSplitResult}) = true
+Tables.rowaccess(::Type{DynamicBroodstockSplitResult}) = true
+Tables.columnaccess(::Type{DynamicBroodstockSplitResult}) = true
+function Tables.schema(::DynamicBroodstockSplitResult)
+    return Tables.Schema(
+        _DYN_BROODSTOCK_GRID_NAMES,
+        (
+            Float64, Float64, Float64, Float64,
+            Float64, Float64, Float64,
+            Float64, Float64, Float64,
+            Float64, Float64, Bool, Bool, Bool,
+        ),
+    )
+end
+Tables.rows(r::DynamicBroodstockSplitResult) = r.grid
+function Tables.columns(r::DynamicBroodstockSplitResult)
+    return NamedTuple{_DYN_BROODSTOCK_GRID_NAMES}(
+        (
+            Float64[row.habitat_effort for row in r.grid],
+            Float64[row.refuge_fraction for row in r.grid],
+            Float64[row.stocking_fraction for row in r.grid],
+            Float64[row.effective_captive_share for row in r.grid],
+            Float64[row.static_combined_ne for row in r.grid],
+            Float64[row.harmonic_combined_ne for row in r.grid],
+            Float64[row.ne_ratio_harmonic for row in r.grid],
+            Float64[row.final_inbreeding for row in r.grid],
+            Float64[row.final_focal_abundance for row in r.grid],
+            Float64[row.final_native_abundance for row in r.grid],
+            Float64[row.copersistence_index for row in r.grid],
+            Float64[row.objective for row in r.grid],
+            Bool[row.genetic_ok for row in r.grid],
+            Bool[row.community_ok for row in r.grid],
+            Bool[row.feasible for row in r.grid],
+        ),
+    )
+end
+
+function Base.show(io::IO, ::MIME"text/plain", tr::DynamicBroodstockTrajectory)
+    println(
+        io, "DynamicBroodstockTrajectory (x=", _fmt_num(tr.stocking_fraction; digits = 2),
+        ", r=", _fmt_num(tr.refuge_fraction; digits = 2),
+        ", uH=", _fmt_num(tr.habitat_effort; digits = 2), "):",
+    )
+    println(
+        io, "  final (x1, x2, R) = (", _fmt_num(tr.final_x1), ", ",
+        _fmt_num(tr.final_x2), ", ", _fmt_num(tr.final_R), "), D = ",
+        _fmt_num(tr.copersistence_index),
+    )
+    println(
+        io, "  Ne_static = ", _fmt_num(tr.static_combined_ne; digits = 1),
+        ", Ne_harmonic = ", _fmt_num(tr.harmonic_combined_ne; digits = 1),
+        ", F1 = ", _fmt_num(tr.final_F1),
+    )
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", r::DynamicBroodstockSplitResult)
+    println(
+        io, "DynamicBroodstockSplitResult (feasible=", r.feasible,
+        ", Ne_w0=", _fmt_num(r.baseline_ne_wild; digits = 1),
+        ", Ne_c=", _fmt_num(r.ne_captive; digits = 1),
+        ", min_ne_ratio=", _fmt_num(r.min_ne_ratio; digits = 2),
+        ", max_F=", _fmt_num(r.max_inbreeding; digits = 2), "):",
+    )
+    println(
+        io, "  optimal (x*, r*, uH*) = (", _fmt_num(r.optimal_stocking_fraction), ", ",
+        _fmt_num(r.optimal_refuge_fraction), ", ", _fmt_num(r.optimal_habitat_effort),
+        "), objective = ", _fmt_num(r.optimal_objective),
+    )
+    println(
+        io, "  Ne_harm = ", _fmt_num(r.harmonic_combined_ne; digits = 2),
+        " (ratio = ", _fmt_num(r.ne_ratio_harmonic), "), F1 = ",
+        _fmt_num(r.final_inbreeding), ", (x1, x2) = (",
+        _fmt_num(r.final_focal_abundance), ", ", _fmt_num(r.final_native_abundance), ")",
+    )
+    return nothing
+end
+
 function Base.show(io::IO, ::MIME"text/plain", e::HeritabilityEstimate)
     println(
         io, "HeritabilityEstimate (method=:", e.method, ", n_obs=", e.n_obs,
